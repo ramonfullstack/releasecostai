@@ -66,3 +66,26 @@
 - Two runtimes (TS/Python) -> shared contracts, contract tests.
 - LLM nondeterminism -> structured outputs + evals + deterministic numerics.
 - Scope risk -> deliver vertical slices (ingest -> detect -> investigate -> report) early.
+
+## Progress log (incremental commits)
+- `39351ac` scaffold foundation (web/api/worker/contracts/domain/docs/CI/docker).
+- `571fde2` Phase 1 skeleton: org/integration/audit endpoints, role checks, tenant-isolation tests, RLS migration draft.
+- `4f59eb3` Phase 2 skeleton: deterministic CUR CSV ingestion (tenant-scoped, idempotent) + z-score anomaly detector + tests.
+- `ed24e9a` Investigation API skeleton (tenant-scoped) + tests.
+- `1a6b407` Analysis/recommendation/report preview endpoints (read-only) + tests.
+- `16367f5` Supervisor/FinOps/RCA agent skeletons (deterministic) + tests.
+
+## Evidence (latest local run)
+- API: `pytest` 8 passed (1 warning: Starlette TestClient deprecation) — 2026-12-10.
+- Worker: `pytest` 5 passed — 2026-12-10.
+- Ruff: pass (api, worker).
+- Web: `pnpm typecheck` pass; `pnpm test` pass (1); `pnpm build` pass.
+
+## Next (not yet implemented)
+- Real OIDC/JWT auth + persisted RBAC membership checks.
+- Postgres repository layer + RLS integration tests against real DB.
+- Outbox relay/consumer runtime; SQS adapter; DLQ handling.
+- Real CUR S3/Athena/Polars pipeline and dashboard read models.
+- MCP tool servers with schema/authz/audit; durable workflow orchestration.
+- RAG ingestion/retrieval (pgvector) + eval harness.
+- Vercel/worker deployment wiring and smoke verification.
