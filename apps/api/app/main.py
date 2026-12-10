@@ -1,5 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 
+from app.core.observability import set_correlation_id
 from app.modules.analysis.routes import router as analysis_router
 from app.modules.approvals.routes import router as approvals_router
 from app.modules.audit.routes import router as audit_router
@@ -17,6 +18,14 @@ app = FastAPI(
     version="0.1.0",
     description="Evidence-based cloud cost and operational investigations.",
 )
+
+
+@app.middleware("http")
+async def correlation_middleware(request: Request, call_next):
+    cid = set_correlation_id(request.headers.get("X-Correlation-Id"))
+    response = await call_next(request)
+    response.headers["X-Correlation-Id"] = cid
+    return response
 
 app.include_router(organizations_router)
 app.include_router(integrations_router)
