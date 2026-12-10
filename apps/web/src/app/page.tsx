@@ -23,7 +23,7 @@ export default function Home() {
         ))}
       </div>
       <p style={{ marginTop: 32 }}>
-        Health: <code>/api/health</code> · API meta: <code>/v1/meta</code>
+        Health: <code>/api/health</code> · API meta: <code>/v1/meta</code> · MCP: <code>/v1/mcp/tools</code>
       </p>
     </main>
   );
