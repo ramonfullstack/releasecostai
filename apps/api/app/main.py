@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from app.modules.analysis.routes import router as analysis_router
 from app.modules.approvals.routes import router as approvals_router
 from app.modules.audit.routes import router as audit_router
+from app.modules.events.routes import router as events_router
 from app.modules.integrations.routes import router as integrations_router
 from app.modules.investigations.routes import router as investigations_router
 from app.modules.mcp.routes import router as mcp_router
@@ -24,6 +25,7 @@ app.include_router(recommendations_router)
 app.include_router(reports_router)
 app.include_router(approvals_router)
 app.include_router(mcp_router)
+app.include_router(events_router)
 app.include_router(audit_router)
 
 

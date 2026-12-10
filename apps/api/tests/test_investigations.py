@@ -1,11 +1,13 @@
 from fastapi.testclient import TestClient
 
+from app.core.outbox import outbox
 from app.main import app
 from app.modules.investigations.service import investigation_store
 
 
 def setup_function() -> None:
     investigation_store.items.clear()
+    outbox.items.clear()
 
 
 def test_investigation_is_tenant_scoped() -> None:
@@ -74,3 +76,22 @@ def test_run_investigation_produces_evidence_and_conclusion() -> None:
     assert len(body["evidence"]) == 1
     assert body["conclusion"]["top_driver"]["service"] == "AmazonEC2"
     assert body["conclusion"]["causal_claim"] == "correlated_or_suspected_not_proven"
+
+
+def test_run_emits_outbox_events() -> None:
+    client = TestClient(app)
+    h1 = {"X-Tenant-Id": "t1", "X-Actor-Id": "u1", "X-Role": "ADMIN"}
+
+    created = client.post("/v1/investigations", json={"objective": "why spike", "trigger": "anomaly"}, headers=h1)
+    inv_id = created.json()["id"]
+    client.post(
+        f"/v1/investigations/{inv_id}/run",
+        json={"signals": [{"service": "AmazonEC2", "baseline": 100.0, "current": 150.0}], "deployments": []},
+        headers=h1,
+    )
+
+    events = client.get("/v1/events/outbox", headers=h1)
+    assert events.status_code == 200
+    types = [e["event_type"] for e in events.json()["items"]]
+    assert "InvestigationRequested" in types
+    assert "InvestigationCompleted" in types

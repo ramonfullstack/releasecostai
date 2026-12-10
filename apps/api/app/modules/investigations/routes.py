@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from app.core.outbox import outbox
 from app.core.security import ActorContext, get_actor, require_role
 from app.modules.analysis.service import CostSignal, summarize_cost_signals
 from app.modules.audit.service import audit_log
@@ -49,6 +50,11 @@ def create_investigation(body: CreateInvestigationRequest, actor: ActorDep) -> d
         action="investigation.create",
         target_type="investigation",
         target_id=inv.id,
+    )
+    outbox.add(
+        tenant_id=actor.tenant_id,
+        event_type="InvestigationRequested",
+        payload={"investigation_id": inv.id, "trigger": inv.trigger, "objective": inv.objective},
     )
     return inv.__dict__
 
@@ -147,5 +153,10 @@ def run_investigation(investigation_id: str, body: RunInvestigationRequest, acto
         action="investigation.run",
         target_type="investigation",
         target_id=inv.id,
+    )
+    outbox.add(
+        tenant_id=actor.tenant_id,
+        event_type="InvestigationCompleted",
+        payload={"investigation_id": inv.id, "confidence": conclusion["confidence"], "causal_claim": conclusion["causal_claim"]},
     )
     return inv.__dict__
