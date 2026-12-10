@@ -4,6 +4,7 @@ from app.core.observability import set_correlation_id
 from app.modules.analysis.routes import router as analysis_router
 from app.modules.approvals.routes import router as approvals_router
 from app.modules.audit.routes import router as audit_router
+from app.modules.billing.routes import router as billing_router
 from app.modules.costs.routes import router as costs_router
 from app.modules.events.routes import router as events_router
 from app.modules.graph.routes import router as graph_router
@@ -13,6 +14,7 @@ from app.modules.mcp.routes import router as mcp_router
 from app.modules.organizations.routes import router as organizations_router
 from app.modules.recommendations.routes import router as recommendations_router
 from app.modules.reports.routes import router as reports_router
+from app.modules.status import router as status_router
 
 app = FastAPI(
     title="ReleaseCost AI API",
@@ -28,6 +30,7 @@ async def correlation_middleware(request: Request, call_next):
     response.headers["X-Correlation-Id"] = cid
     return response
 
+app.include_router(status_router)
 app.include_router(organizations_router)
 app.include_router(integrations_router)
 app.include_router(costs_router)
@@ -39,6 +42,7 @@ app.include_router(approvals_router)
 app.include_router(mcp_router)
 app.include_router(events_router)
 app.include_router(graph_router)
+app.include_router(billing_router)
 app.include_router(audit_router)
 
 

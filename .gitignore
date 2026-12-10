@@ -39,3 +39,7 @@ playwright-report/
 *.log
 apps/web/tsconfig.tsbuildinfo
 .next/
+
+# uv
+.uv-cache/
+**/.uv-cache/
