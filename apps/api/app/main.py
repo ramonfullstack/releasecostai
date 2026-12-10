@@ -4,6 +4,7 @@ from app.core.observability import set_correlation_id
 from app.modules.analysis.routes import router as analysis_router
 from app.modules.approvals.routes import router as approvals_router
 from app.modules.audit.routes import router as audit_router
+from app.modules.costs.routes import router as costs_router
 from app.modules.events.routes import router as events_router
 from app.modules.graph.routes import router as graph_router
 from app.modules.integrations.routes import router as integrations_router
@@ -29,6 +30,7 @@ async def correlation_middleware(request: Request, call_next):
 
 app.include_router(organizations_router)
 app.include_router(integrations_router)
+app.include_router(costs_router)
 app.include_router(investigations_router)
 app.include_router(analysis_router)
 app.include_router(recommendations_router)
