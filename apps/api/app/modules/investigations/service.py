@@ -14,6 +14,7 @@ class Investigation:
     status: str
     created_at: str
     evidence: list[dict] = field(default_factory=list)
+    conclusion: dict | None = None
 
 
 @dataclass
@@ -37,6 +38,21 @@ class InvestigationStore:
 
     def get(self, inv_id: str) -> Investigation | None:
         return self.items.get(inv_id)
+
+    def add_evidence(self, *, inv_id: str, tenant_id: str, evidence: dict) -> Investigation:
+        inv = self.get(inv_id)
+        if not inv or inv.tenant_id != tenant_id:
+            raise KeyError("investigation not found")
+        inv.evidence.append(evidence)
+        return inv
+
+    def complete(self, *, inv_id: str, tenant_id: str, conclusion: dict) -> Investigation:
+        inv = self.get(inv_id)
+        if not inv or inv.tenant_id != tenant_id:
+            raise KeyError("investigation not found")
+        inv.status = "COMPLETED"
+        inv.conclusion = conclusion
+        return inv
 
 
 investigation_store = InvestigationStore()

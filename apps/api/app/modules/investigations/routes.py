@@ -16,6 +16,17 @@ class CreateInvestigationRequest(BaseModel):
     trigger: str = "manual"
 
 
+class EvidenceRequest(BaseModel):
+    source_type: str
+    summary: str
+    confidence: float = 0.5
+
+
+class CompleteRequest(BaseModel):
+    summary: str
+    confidence: float = 0.5
+
+
 @router.post("")
 def create_investigation(body: CreateInvestigationRequest, actor: ActorDep) -> dict:
     require_role(actor, {"OWNER", "ADMIN", "FINOPS", "ENGINEER"})
@@ -42,4 +53,47 @@ def get_investigation(investigation_id: str, actor: ActorDep) -> dict:
         raise HTTPException(status_code=404, detail="investigation not found")
     if inv.tenant_id != actor.tenant_id:
         raise HTTPException(status_code=403, detail="cross-tenant access denied")
+    return inv.__dict__
+
+
+@router.post("/{investigation_id}/evidence")
+def add_evidence(investigation_id: str, body: EvidenceRequest, actor: ActorDep) -> dict:
+    require_role(actor, {"OWNER", "ADMIN", "FINOPS", "ENGINEER"})
+    try:
+        inv = investigation_store.add_evidence(
+            inv_id=investigation_id,
+            tenant_id=actor.tenant_id,
+            evidence={"source_type": body.source_type, "summary": body.summary, "confidence": body.confidence},
+        )
+    except KeyError:
+        raise HTTPException(status_code=404, detail="investigation not found") from None
+    audit_log.record(
+        tenant_id=actor.tenant_id,
+        actor_id=actor.actor_id,
+        action="investigation.evidence.add",
+        target_type="investigation",
+        target_id=inv.id,
+    )
+    return inv.__dict__
+
+
+@router.post("/{investigation_id}/complete")
+def complete_investigation(investigation_id: str, body: CompleteRequest, actor: ActorDep) -> dict:
+    require_role(actor, {"OWNER", "ADMIN", "FINOPS", "ENGINEER"})
+    conclusion = {
+        "summary": body.summary,
+        "confidence": body.confidence,
+        "causal_claim": "correlated_or_suspected_not_proven",
+    }
+    try:
+        inv = investigation_store.complete(inv_id=investigation_id, tenant_id=actor.tenant_id, conclusion=conclusion)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="investigation not found") from None
+    audit_log.record(
+        tenant_id=actor.tenant_id,
+        actor_id=actor.actor_id,
+        action="investigation.complete",
+        target_type="investigation",
+        target_id=inv.id,
+    )
     return inv.__dict__
