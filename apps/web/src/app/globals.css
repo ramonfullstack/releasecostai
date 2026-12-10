@@ -1,0 +1,12 @@
+:root { --bg: #0b1020; --fg: #eef2ff; --muted: #9aa4c7; --accent: #5eead4; --card: #141b33; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: linear-gradient(180deg,#0b1020,#111936); color: var(--fg); }
+main { max-width: 960px; margin: 0 auto; padding: 64px 24px; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #1f2a4d; color: var(--accent); font-size: 12px; letter-spacing: .04em; }
+h1 { font-size: 48px; margin: 16px 0 8px; line-height: 1.1; }
+p { color: var(--muted); line-height: 1.6; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; margin-top: 32px; }
+.card { background: var(--card); border: 1px solid #243055; border-radius: 12px; padding: 20px; }
+.card h3 { margin: 0 0 8px; font-size: 16px; }
+.card p { margin: 0; font-size: 14px; }
+code { color: #c7d2fe; }

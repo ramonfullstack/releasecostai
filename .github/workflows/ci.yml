@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile=false
+      - run: pnpm -r typecheck
+      - run: pnpm -r test
+      - run: pnpm --filter @releasecostai/web build
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: API tests
+        working-directory: apps/api
+        run: uv run --extra dev pytest
+      - name: Worker tests
+        working-directory: apps/worker
+        run: uv run --extra dev pytest
+      - name: Ruff
+        run: |
+          cd apps/api && uv run --extra dev ruff check .
+          cd ../worker && uv run --extra dev ruff check .

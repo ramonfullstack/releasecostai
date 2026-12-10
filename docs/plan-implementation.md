@@ -1,0 +1,68 @@
+# Implementation Roadmap (ReleaseCost AI)
+
+**Status:** proposed. Updated 2026-12-09. Confidence: Med (scope is large; sequencing de-risks).  
+**Rule:** incremental phases, evidence (tests/build) per phase, stop for confirmation at design->implementation boundary.
+
+## Phase 0 — Foundation (STEP 6) [needs confirmation before starting]
+- Repo scaffold: monorepo (pnpm workspaces + python packages/uv), lint/typecheck/format, CI skeleton.
+- `apps/web` Next.js (App Router, TS, strict) + health route; Vercel config.
+- `apps/api` FastAPI skeleton (health, OpenAPI) serverless-compatible.
+- `apps/worker` Python worker skeleton.
+- `packages/` contracts (event/agent schemas), domain primitives, observability, config.
+- Postgres + pgvector + Redis docker-compose; migration framework (Alembic) + base schema (tenant, outbox, inbox, audit).
+- OTel baseline + structured logging.
+- **Exit evidence:** build/lint/typecheck pass; health endpoints run; migration applies; RLS smoke test.
+
+## Phase 1 — Identity/Org/Integrations (STEP 7a)
+- IAM (OIDC auth), Organization/Project/Membership, RBAC, tenant RLS enforcement.
+- Integration registry (AWS/GitHub/OTel) with secret refs, read-only.
+- Audit log + approval request primitives.
+- **Evidence:** auth + tenant-isolation integration tests.
+
+## Phase 2 — Cloud Cost Ingestion & FinOps (STEP 7b)
+- CUR S3/Athena ingestion job (Polars/PyArrow), idempotent, partitioned.
+- Cost facts/aggregates, budgets, forecast baseline, anomaly detector (statistical).
+- Events: CloudCostIngested, CostAnomalyDetected. Dashboard read models.
+- **Evidence:** fixture-based ingestion tests, anomaly unit tests, no-full-memory-load check.
+
+## Phase 3 — Infra/GitHub/Observability Intelligence (STEP 7c)
+- Terraform plan ingestion + resource inventory/graph edges.
+- GitHub commits/PR/deployments ingestion.
+- Metrics/incident signal ingestion (normalized).
+- Correlation graph (relational) + timeline queries.
+
+## Phase 4 — AI Core & RAG (STEP 8)
+- Model abstraction + provider adapters + routing/fallback + cost tracking.
+- RAG: ingestion/chunk/embed/hybrid retrieve/rerank/citations; pgvector tenant-filtered.
+- Prompt templates versioned; structured output validation.
+- **Evidence:** retrieval eval (precision/recall) on fixtures; prompt-injection tests.
+
+## Phase 5 — Investigation & Agents (STEP 8/9)
+- Investigation aggregate + durable workflow orchestrator + supervisor.
+- MCP tool servers (Cloud Cost/Infra/GitHub/Observability/Investigation) with authz/schemas/audit.
+- Specialized agents (FinOps, Infra, GitHub, Observability, Anomaly, RCA, Optimization, Security, Reporting).
+- Approval gates, budgets, cancellation, resume.
+- **Evidence:** deterministic scenario E2E (mocked providers/tools), budget/loop guard tests.
+
+## Phase 6 — Recommendations, Reporting, Billing (STEP 7d/9)
+- Recommendation lifecycle, report generation (md/html/pdf artifacts to S3).
+- Subscription/entitlements/usage metering.
+
+## Phase 7 — Hardening & Production (STEP 10-12)
+- Observability dashboards/alerts, SLOs.
+- Security hardening, SCA/SAST/secret scan, pen-test checklist.
+- AI eval regression suite in CI; load tests for ingestion/queries.
+- Vercel staging+prod deploy verified; worker IaC deployed; runbooks.
+- **Evidence:** passing CI, staging smoke, deployment verification notes.
+
+## Cross-cutting (every phase)
+- Tests + lint + typecheck + migration checks.
+- Docs/ADR updates. 
+- Tenant isolation test for new data. 
+- No fake integrations.
+
+## Risks / sequencing notes
+- Vercel function limits -> keep heavy work in worker tier.
+- Two runtimes (TS/Python) -> shared contracts, contract tests.
+- LLM nondeterminism -> structured outputs + evals + deterministic numerics.
+- Scope risk -> deliver vertical slices (ingest -> detect -> investigate -> report) early.
