@@ -10,10 +10,11 @@
 - Analysis/recommendation/report previews committed (`1a6b407`): deterministic/read-only.
 - Agent/workflow skeletons committed (`16367f5`, `08994a7`): supervisor+FinOps+RCA, mock/fallback LLM provider, stepwise workflow.
 - Approvals/MCP registry committed (`3122250`): approval request/decision + audit; MCP tool list endpoint (read-only mode).
+- Investigation run/outbox/graph/agent-roster commits (`b316a55`,`c4c61fb`,`b37054f`,`9ab19c0`,`4a379bb`): deterministic run endpoint emits outbox events; in-process MCP tool server with write gate; tenant-scoped graph API; expanded specialist agent roster.
 
 ### Verification (latest local)
-- API: `uv run --extra dev pytest -q` => 11 passed, 1 warning (StarletteDeprecationWarning).
-- Worker: `uv run --extra dev pytest -q` => 7 passed.
+- API: `uv run --extra dev pytest -q` => 14 passed, 1 warning (StarletteDeprecationWarning).
+- Worker: `uv run --extra dev pytest -q` => 9 passed.
 - Ruff: pass (api, worker).
 - Web: typecheck/test/build pass (`next build` ok).
 
