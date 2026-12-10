@@ -12,7 +12,18 @@ def test_supervisor_runs_deterministic_plan() -> None:
         },
     )
     assert result["status"] == "COMPLETED"
-    assert len(result["task_results"]) == 2
-    assert result["task_results"][0]["agent_type"] == "FINOPS"
-    assert result["task_results"][1]["agent_type"] == "RCA"
+    types = [r["agent_type"] for r in result["task_results"]]
+    assert types == [
+        "FINOPS",
+        "INFRASTRUCTURE",
+        "GITHUB",
+        "OBSERVABILITY",
+        "SECURITY",
+        "RCA",
+        "OPTIMIZATION",
+        "REPORTING",
+    ]
     assert result["final_conclusion"]["causal_claim"] == "correlated_or_suspected_not_proven"
+    optimization = result["task_results"][-2]
+    assert optimization["agent_type"] == "OPTIMIZATION"
+    assert optimization["recommendations"][0]["requires_human_approval"] is True
