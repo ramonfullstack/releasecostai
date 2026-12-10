@@ -1,3 +1,5 @@
+export * from "./mcp";
+
 export type TenantId = string & { readonly __brand: "TenantId" };
 export type CorrelationId = string & { readonly __brand: "CorrelationId" };
 
@@ -17,9 +19,19 @@ export type CloudCostIngested = DomainEvent<
   { source_account_id: string; billing_period: string; record_count: number }
 >;
 
+export type CostAnomalyDetected = DomainEvent<
+  "CostAnomalyDetected",
+  { account_id: string; billing_period: string; service: string; z_score: number }
+>;
+
 export type InvestigationRequested = DomainEvent<
   "InvestigationRequested",
   { investigation_id: string; trigger: string; objective: string }
+>;
+
+export type InvestigationCompleted = DomainEvent<
+  "InvestigationCompleted",
+  { investigation_id: string; confidence: number; causal_claim: string }
 >;
 
 export type AgentTaskStatus = "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "TIMED_OUT";
