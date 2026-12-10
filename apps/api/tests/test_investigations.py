@@ -48,3 +48,29 @@ def test_evidence_and_completion_are_tenant_scoped() -> None:
     body = done.json()
     assert body["status"] == "COMPLETED"
     assert body["conclusion"]["causal_claim"] == "correlated_or_suspected_not_proven"
+
+
+def test_run_investigation_produces_evidence_and_conclusion() -> None:
+    client = TestClient(app)
+    h1 = {"X-Tenant-Id": "t1", "X-Actor-Id": "u1", "X-Role": "ADMIN"}
+
+    created = client.post("/v1/investigations", json={"objective": "why spike", "trigger": "anomaly"}, headers=h1)
+    inv_id = created.json()["id"]
+
+    ran = client.post(
+        f"/v1/investigations/{inv_id}/run",
+        json={
+            "signals": [
+                {"service": "AmazonS3", "baseline": 100.0, "current": 110.0},
+                {"service": "AmazonEC2", "baseline": 1000.0, "current": 1400.0},
+            ],
+            "deployments": [{"id": "dep-1"}],
+        },
+        headers=h1,
+    )
+    assert ran.status_code == 200
+    body = ran.json()
+    assert body["status"] == "COMPLETED"
+    assert len(body["evidence"]) == 1
+    assert body["conclusion"]["top_driver"]["service"] == "AmazonEC2"
+    assert body["conclusion"]["causal_claim"] == "correlated_or_suspected_not_proven"

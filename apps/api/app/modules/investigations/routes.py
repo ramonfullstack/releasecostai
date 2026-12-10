@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.core.security import ActorContext, get_actor, require_role
+from app.modules.analysis.service import CostSignal, summarize_cost_signals
 from app.modules.audit.service import audit_log
 from app.modules.investigations.service import investigation_store
 
@@ -25,6 +26,17 @@ class EvidenceRequest(BaseModel):
 class CompleteRequest(BaseModel):
     summary: str
     confidence: float = 0.5
+
+
+class SignalIn(BaseModel):
+    service: str
+    baseline: float
+    current: float
+
+
+class RunInvestigationRequest(BaseModel):
+    signals: list[SignalIn] = []
+    deployments: list[dict] = []
 
 
 @router.post("")
@@ -93,6 +105,46 @@ def complete_investigation(investigation_id: str, body: CompleteRequest, actor: 
         tenant_id=actor.tenant_id,
         actor_id=actor.actor_id,
         action="investigation.complete",
+        target_type="investigation",
+        target_id=inv.id,
+    )
+    return inv.__dict__
+
+
+@router.post("/{investigation_id}/run")
+def run_investigation(investigation_id: str, body: RunInvestigationRequest, actor: ActorDep) -> dict:
+    """Deterministic run skeleton (no LLM, no live cloud calls).
+
+    Produces evidence + a conservative conclusion. Correlation is not causation.
+    """
+    require_role(actor, {"OWNER", "ADMIN", "FINOPS", "ENGINEER"})
+    inv = investigation_store.get(investigation_id)
+    if not inv or inv.tenant_id != actor.tenant_id:
+        raise HTTPException(status_code=404, detail="investigation not found")
+
+    signals = [CostSignal(service=s.service, baseline=s.baseline, current=s.current) for s in body.signals]
+    analysis = summarize_cost_signals(signals)
+    top = analysis["top_driver"]
+    evidence = {
+        "source_type": "cost_analysis",
+        "summary": f"Top driver: {top['service']} delta={top['delta']}" if top else "No cost signals provided",
+        "confidence": 0.6 if top else 0.2,
+        "details": analysis,
+    }
+    inv = investigation_store.add_evidence(inv_id=investigation_id, tenant_id=actor.tenant_id, evidence=evidence)
+
+    dep_note = f"; deployments observed={len(body.deployments)}" if body.deployments else "; no deployment evidence"
+    conclusion = {
+        "summary": ((top["service"] + " cost increase is temporally correlated with the observed window") if top else "Insufficient evidence") + dep_note,
+        "confidence": 0.55 if top and body.deployments else (0.35 if top else 0.2),
+        "causal_claim": "correlated_or_suspected_not_proven",
+        "top_driver": top,
+    }
+    inv = investigation_store.complete(inv_id=investigation_id, tenant_id=actor.tenant_id, conclusion=conclusion)
+    audit_log.record(
+        tenant_id=actor.tenant_id,
+        actor_id=actor.actor_id,
+        action="investigation.run",
         target_type="investigation",
         target_id=inv.id,
     )
