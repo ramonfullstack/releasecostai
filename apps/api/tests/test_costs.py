@@ -36,3 +36,20 @@ def test_cost_ingest_and_summary_are_tenant_scoped() -> None:
 
     events = client.get("/v1/events/outbox", headers=h1).json()["items"]
     assert any(e["event_type"] == "CloudCostIngested" for e in events)
+
+
+def test_anomaly_detection_emits_events() -> None:
+    client = TestClient(app)
+    h1 = {"X-Tenant-Id": "t1", "X-Actor-Id": "u1", "X-Role": "FINOPS"}
+    res = client.post(
+        "/v1/costs/anomalies/detect",
+        json={"signals": [{"service": "AmazonEC2", "baseline": [10,11,9,10,10,11], "current": 30}]},
+        headers=h1,
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["anomaly_count"] == 1
+    assert body["items"][0]["is_anomaly"] is True
+
+    events = client.get("/v1/events/outbox", headers={"X-Tenant-Id": "t1", "X-Actor-Id": "u1", "X-Role": "ADMIN"}).json()["items"]
+    assert any(e["event_type"] == "CostAnomalyDetected" for e in events)
