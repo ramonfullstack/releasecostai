@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.modules.audit.routes import router as audit_router
 from app.modules.integrations.routes import router as integrations_router
+from app.modules.investigations.routes import router as investigations_router
 from app.modules.organizations.routes import router as organizations_router
 
 app = FastAPI(
@@ -12,6 +13,7 @@ app = FastAPI(
 
 app.include_router(organizations_router)
 app.include_router(integrations_router)
+app.include_router(investigations_router)
 app.include_router(audit_router)
 
 
