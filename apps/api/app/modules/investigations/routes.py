@@ -66,11 +66,11 @@ def list_investigations(actor: ActorDep) -> dict:
 
 @router.get("/{investigation_id}")
 def get_investigation(investigation_id: str, actor: ActorDep) -> dict:
-    inv = investigation_store.get(investigation_id)
-    if not inv:
+    # Tenant-scoped lookup: cross-tenant ids are indistinguishable from missing
+    # ones (404) so the API does not leak resource existence.
+    inv = investigation_store.get(investigation_id, tenant_id=actor.tenant_id)
+    if not inv or inv.tenant_id != actor.tenant_id:
         raise HTTPException(status_code=404, detail="investigation not found")
-    if inv.tenant_id != actor.tenant_id:
-        raise HTTPException(status_code=403, detail="cross-tenant access denied")
     return inv.__dict__
 
 
@@ -124,7 +124,7 @@ def run_investigation(investigation_id: str, body: RunInvestigationRequest, acto
     Produces evidence + a conservative conclusion. Correlation is not causation.
     """
     require_role(actor, {"OWNER", "ADMIN", "FINOPS", "ENGINEER"})
-    inv = investigation_store.get(investigation_id)
+    inv = investigation_store.get(investigation_id, tenant_id=actor.tenant_id)
     if not inv or inv.tenant_id != actor.tenant_id:
         raise HTTPException(status_code=404, detail="investigation not found")
 

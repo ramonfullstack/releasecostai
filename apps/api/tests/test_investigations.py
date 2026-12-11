@@ -23,7 +23,7 @@ def test_investigation_is_tenant_scoped() -> None:
     assert own.status_code == 200
 
     denied = client.get(f"/v1/investigations/{inv_id}", headers=h2)
-    assert denied.status_code == 403
+    assert denied.status_code == 404  # cross-tenant ids do not leak existence
 
     list2 = client.get("/v1/investigations", headers=h2)
     assert list2.status_code == 200
