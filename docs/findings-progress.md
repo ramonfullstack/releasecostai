@@ -53,10 +53,11 @@
 - Billing usage metering persisted in Postgres (`009_usage_records.sql`) with RLS; per-meter `SUM` summaries are tenant-scoped.
 - GraphRAG persistence (`010_graph.sql`): tenant-scoped graph nodes/edges, idempotent upserts, recursive-CTE traversal bounded by depth, RLS on both tables.
 - Observability: `/metrics` exposes Prometheus counters + a duration histogram per route template (no raw-id cardinality). The HTTP middleware records every request and keeps the correlation-id header.
+- Durable investigation workflow (`011_workflow.sql`): `worker.workflows.durable` persists run + per-step state in Postgres under RLS, resumes already-succeeded steps, returns stored results for completed runs, and marks failures. Covered against real Postgres.
 
 ### Verification (latest local)
 - API: `uv run --extra dev pytest -q` => **64 passed**, 1 warning (StarletteDeprecationWarning).
-- Worker: `uv run --extra dev pytest -q` => **16 passed** (includes real-Postgres relay tests).
+- Worker: `uv run --extra dev pytest -q` => **18 passed** (includes real-Postgres relay + durable-workflow tests).
 - Ruff (api, worker): pass.
 - Web: `vitest` 5 passed; `tsc --noEmit` pass; `next build` pass (`/`, `/dashboard`, `/investigations`, `/api/health`).
 

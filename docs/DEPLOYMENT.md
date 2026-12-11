@@ -16,6 +16,7 @@
 ## 3. Worker Tier (external, independently deployable)
 - Container image from `apps/worker` (Python). Runs: outbox relay, queue consumers, ingestion jobs, agent execution, MCP tool servers (internal).
 - Built and verified locally: `docker build -f apps/worker/Dockerfile -t releasecostai-worker:local .` then `python -m worker.relay --once` (image runs the durable relay by default).
+- Durable investigation workflow: `python -m worker.workflows.durable --tenant-id <uuid> --investigation-id <uuid> --context '<json>'`. State lives in `app.workflow_runs`/`app.workflow_steps`; re-runs resume completed steps and a completed run returns its stored result.
 - API image: `docker build -f apps/api/Dockerfile -t releasecostai-api:local .`; verified serving `/health` and `/v1/status` with `database.ok=true` against Postgres. This container is the tested deployment path today.
 - Default: AWS ECS Fargate services (consumers) + scheduled tasks (ingestion) near S3/Athena; SQS + DLQ.
 - Alternatives: Cloud Run / Kubernetes / plain Docker. Same image, config-driven adapters.
