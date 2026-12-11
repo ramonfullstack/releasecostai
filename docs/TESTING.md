@@ -14,6 +14,17 @@
 - Contracts: JSON Schema/Ajv (TS) + Pydantic (Py).
 - CI: run unit+integration+contract on PR; eval suite on model/prompt changes; nightly full E2E.
 
+## Commands (implemented)
+```bash
+make db-up && make migrate          # Postgres on 5433 + versioned SQL
+make py-test                        # API + worker tests, incl. Postgres integration
+make relay-once                     # drain the outbox with the real relay
+pnpm -r typecheck && pnpm -r test   # web/packages
+pnpm --filter @releasecostai/web build
+```
+Postgres integration tests skip automatically when the DB or app role is unreachable. CI runs a `pgvector/pgvector:pg16` service, applies migrations, then runs the same suites, so RLS/relay/workflow tests are gated on PRs.
+Current evidence: API 64 passed, worker 18 passed, web 5 passed, ruff/typecheck/build clean.
+
 ## Rules
 - No "done" without passing test evidence.
 - Deterministic fixtures for money/anomaly; no real cloud calls in tests (adapters mocked).

@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "docs/DEPLOYMENT.md": {
-    "mtime": 1796960496.519705,
-    "seen": 1796960776.014933,
-    "ast_hash": "15eee354f36df81760e6d440a72108d7",
+    "mtime": 1796960911.976831,
+    "seen": 1796960929.893661,
+    "ast_hash": "246d70e8b49979b0117536d427780792",
     "semantic_hash": ""
   },
   "docs/DOMAIN_MODEL.md": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   "docs/TESTING.md": {
-    "mtime": 1796871898.9847138,
-    "seen": 1796960776.014936,
-    "ast_hash": "c5a6b22f958e107ea7494b1a44de380d",
+    "mtime": 1796960923.7547307,
+    "seen": 1796960929.893708,
+    "ast_hash": "a541668521e78093248f2b3179067121",
     "semantic_hash": ""
   },
   "docs/adr/ADR-0001-modular-monolith.md": {
@@ -948,15 +948,15 @@
     "semantic_hash": ""
   },
   "docs/findings-progress.md": {
-    "mtime": 1796960746.693548,
-    "seen": 1796960776.014941,
-    "ast_hash": "26ca1cb2c1731a00c60ce8ff17e46ae9",
+    "mtime": 1796960911.9769657,
+    "seen": 1796960929.893782,
+    "ast_hash": "e35408bed9ff56862c855f44f10672cb",
     "semantic_hash": ""
   },
   "docs/plan-implementation.md": {
-    "mtime": 1796960746.6937342,
-    "seen": 1796960776.014942,
-    "ast_hash": "a3bdc0342759fe6f342bfa9865c53a04",
+    "mtime": 1796960911.9771054,
+    "seen": 1796960929.893782,
+    "ast_hash": "27ce9ada8f47c00c25969adb48b407ed",
     "semantic_hash": ""
   },
   "pnpm-workspace.yaml": {
@@ -969,6 +969,18 @@
     "mtime": 1796960446.2547057,
     "seen": 1796960776.014943,
     "ast_hash": "ebe2792f58af5defd9e74389eef29b87",
+    "semantic_hash": ""
+  },
+  "apps/worker/tests/test_durable_workflow.py": {
+    "mtime": 1796960895.1581666,
+    "seen": 1796960929.893069,
+    "ast_hash": "36ed371950d8cf59851c5277e82d97b1",
+    "semantic_hash": ""
+  },
+  "apps/worker/worker/workflows/durable.py": {
+    "mtime": 1796960902.4272888,
+    "seen": 1796960929.893397,
+    "ast_hash": "89ccc2a1361bb29d0c29dee950c17eee",
     "semantic_hash": ""
   }
 }

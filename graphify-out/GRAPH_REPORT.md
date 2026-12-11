@@ -1,17 +1,17 @@
 # Graph Report - Release Cost AI  (2026-12-11)
 
 ## Corpus Check
-- 171 files · ~30,568 words
+- 174 files · ~32,063 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: (none) 5, .lock 2, .example 1)
 
 ## Summary
-- 1150 nodes · 2057 edges · 102 communities (66 shown, 36 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 107 edges (avg confidence: 0.91)
+- 1173 nodes · 2129 edges · 99 communities (62 shown, 37 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 109 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9e9cf975`
+- Built from commit: `4cfce9be`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,37 +24,35 @@
 - fastapi_testclient
 - test_graph_postgres.py
 - ApprovalRequest
-- modules/mcp/tools.py
+- dataclasses
 - billing/service.py
 - tenant_transaction
 - test_organizations_postgres.py
-- security.py
+- app/main.py
 - test_auth_oidc.py
-- Investigation
+- tenant_transaction
 - costs/service.py
-- test_investigations_postgres.py
-- outbox.py
+- test_billing_postgres.py
+- call_tool_endpoint
 - investigations/routes.py
 - Domain Model (DDD)
 - contracts/package.json
 - domain/package.json
 - typing
 - dashboard/page.tsx
-- uuid
-- relay.py
+- psycopg
+- _actor_from_claims
 - compilerOptions
 - test_costs_postgres.py
 - web/package.json
-- cur_ingest.py
+- Testing Strategy
 - Implementation Roadmap (ReleaseCost AI)
 - observability.py
 - require_role
-- analysis/routes.py
-- app/main.py
-- README.md
+- preview_report
+- metrics
 - AI Architecture
 - scripts
-- psycopg
 - graph/routes.py
 - layout.tsx
 - web/tsconfig.json
@@ -74,11 +72,9 @@
 - pydantic
 - scripts
 - dependencies
-- worker/main.py
 - ADR-0001: Modular Monolith with Domain Modules (Service-Extraction Ready)
 - Findings — Initial Repository Inspection (STEP 1)
 - domain/src/index.ts
-- test_observability.py
 - ADR-0002: Vercel-First Hybrid Execution Model
 - ADR-0003: Data, Messaging, and Event Reliability
 - ADR-0004: AI Orchestration, Model Abstraction, and Safety
@@ -93,20 +89,20 @@
 2. `require_role()` - 41 edges
 3. `ActorContext` - 26 edges
 4. `AgentTask` - 24 edges
-5. `SupervisorAgent` - 22 edges
+5. `SupervisorAgent` - 24 edges
 6. `AgentResult` - 21 edges
 7. `get_actor()` - 20 edges
 8. `Investigation` - 19 edges
-9. `Domain Model (DDD)` - 17 edges
-10. `ApprovalRequest` - 15 edges
+9. `run_durable()` - 17 edges
+10. `Domain Model (DDD)` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Auth + durable outbox (same day)` --references--> `PostgresOutboxStore`  [INFERRED]
+  docs/findings-progress.md → apps/api/app/core/outbox.py
 - `8. Human-in-the-Loop` --references--> `ApprovalRequest`  [INFERRED]
   docs/AGENT_DESIGN.md → apps/api/app/modules/approvals/service.py
 - `FACTS (evidence)` --references--> `tenant_transaction()`  [INFERRED]
   docs/findings-progress.md → apps/api/app/core/db.py
-- `Auth + durable outbox (same day)` --references--> `PostgresOutboxStore`  [INFERRED]
-  docs/findings-progress.md → apps/api/app/core/outbox.py
 - `FACTS (evidence)` --references--> `PostgresAuditRepository`  [INFERRED]
   docs/findings-progress.md → apps/api/app/modules/audit/service.py
 - `6. Graph (GraphRAG-ready, relational-first)` --references--> `GraphStore`  [INFERRED]
@@ -115,7 +111,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (102 total, 36 thin omitted)
+## Communities (99 total, 37 thin omitted)
 
 ### Community 0 - "test_api_postgres.py"
 Cohesion: 0.05
@@ -131,67 +127,67 @@ Nodes (25): test_supervisor_runs_deterministic_plan(), test_golden_cost_spike_wi
 
 ### Community 3 - "build_default_server"
 Cohesion: 0.05
-Nodes (36): test_read_only_tool_runs(), test_write_tool_blocked_without_approval(), test_detects_spike(), test_normal_value_not_anomaly(), AnomalyResult, detect_zscore(), MCPToolServer, Tool (+28 more)
+Nodes (37): test_read_only_tool_runs(), test_write_tool_blocked_without_approval(), test_detects_spike(), test_normal_value_not_anomaly(), AnomalyResult, detect_zscore(), MCPToolServer, Tool (+29 more)
 
 ### Community 4 - "ReleaseCost AI — Architecture"
 Cohesion: 0.05
 Nodes (41): 10. Vercel Deployment Mapping, 11. Trade-offs / Non-goals (initial), 1. System Purpose, 2. Architectural Style, 3. Bounded Contexts (modules), 4. Module Layout (hexagonal), 5. Communication, 6. CQRS (+33 more)
 
 ### Community 5 - "fastapi_testclient"
-Cohesion: 0.06
-Nodes (7): _client(), _h(), test_approval_must_match_tool_target(), test_get_cloud_costs_reads_real_tenant_data(), test_tool_calls_are_audited(), test_unknown_tool_and_bad_input_are_rejected(), test_write_tool_requires_approved_gate()
+Cohesion: 0.05
+Nodes (12): build_outbox_store(), InMemoryOutboxStore, OutboxEvent, OutboxStore, PostgresOutboxStore, _client(), _h(), test_approval_must_match_tool_target() (+4 more)
 
 ### Community 6 - "test_graph_postgres.py"
 Cohesion: 0.07
-Nodes (19): build_graph_store(), GraphEdge, GraphNode, GraphRepository, GraphStore, PostgresGraphStore, tenants(), test_api_graph_uses_postgres_store() (+11 more)
+Nodes (21): build_graph_store(), _edge(), GraphEdge, GraphNode, GraphRepository, GraphStore, _node(), PostgresGraphStore (+13 more)
 
 ### Community 7 - "ApprovalRequest"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (9): ApprovalRepository, ApprovalRequest, ApprovalStore, build_approval_store(), PostgresApprovalStore, _to_approval(), tenants(), test_api_approval_flow_uses_postgres_store() (+1 more)
 
-### Community 8 - "modules/mcp/tools.py"
-Cohesion: 0.14
-Nodes (16): AnomalyResult, detect_cost_anomalies(), detect_zscore(), call_tool_endpoint(), CallToolRequest, list_tools(), _analyze_cost_anomalies(), ApprovalRequired (+8 more)
+### Community 8 - "dataclasses"
+Cohesion: 0.09
+Nodes (19): AnomalyResult, detect_cost_anomalies(), detect_zscore(), _analyze_cost_anomalies(), ApprovalRequired, _create_investigation(), _get_cloud_costs(), _retrieve_investigation() (+11 more)
 
 ### Community 9 - "billing/service.py"
-Cohesion: 0.12
-Nodes (8): BillingRepository, BillingStore, build_billing_store(), PostgresBillingStore, UsageRecord, tenants(), test_api_usage_uses_postgres_store(), test_usage_summary_is_tenant_scoped()
+Cohesion: 0.16
+Nodes (4): BillingRepository, BillingStore, build_billing_store(), UsageRecord
 
 ### Community 10 - "tenant_transaction"
-Cohesion: 0.14
-Nodes (7): Settings, check_database(), database_configured(), tenant_transaction(), _edge(), _node(), status()
+Cohesion: 0.21
+Nodes (4): Settings, check_database(), database_configured(), status()
 
 ### Community 11 - "test_organizations_postgres.py"
-Cohesion: 0.12
+Cohesion: 0.10
 Nodes (7): build_organization_store(), Organization, OrganizationRepository, OrganizationStore, PostgresOrganizationStore, tenants(), test_organization_is_created_and_visible_only_to_its_tenant()
 
-### Community 12 - "security.py"
-Cohesion: 0.17
-Nodes (9): _actor_from_claims(), ActorContext, _build_jwks_client(), _extract_roles(), get_actor(), _SigningKey, _verify_bearer_token(), preview_report() (+1 more)
+### Community 12 - "app/main.py"
+Cohesion: 0.35
+Nodes (3): ActorContext, get_actor(), _verify_bearer_token()
 
 ### Community 13 - "test_auth_oidc.py"
 Cohesion: 0.16
 Nodes (10): _client(), oidc_mode(), test_expired_token_is_rejected(), test_missing_bearer_is_rejected(), test_token_missing_tenant_claim_is_rejected(), test_unauthenticated_request_in_header_mode_still_requires_tenant(), test_valid_token_is_accepted(), test_viewer_role_cannot_create_integration() (+2 more)
 
-### Community 14 - "Investigation"
-Cohesion: 0.19
-Nodes (4): build_investigation_store(), Investigation, InvestigationRepository, InvestigationStore
+### Community 14 - "tenant_transaction"
+Cohesion: 0.11
+Nodes (12): tenant_transaction(), build_investigation_store(), Investigation, InvestigationRepository, InvestigationStore, PostgresInvestigationStore, _to_investigation(), tenants() (+4 more)
 
 ### Community 15 - "costs/service.py"
-Cohesion: 0.14
+Cohesion: 0.19
 Nodes (5): build_cost_store(), CostRecord, CostRepository, CostStore, _money()
 
-### Community 16 - "test_investigations_postgres.py"
-Cohesion: 0.23
-Nodes (7): PostgresInvestigationStore, _to_investigation(), tenants(), test_api_uses_postgres_store_end_to_end(), test_store_cannot_mutate_other_tenant(), test_store_isolates_tenants(), test_store_persists_evidence_and_completion()
+### Community 16 - "test_billing_postgres.py"
+Cohesion: 0.25
+Nodes (4): PostgresBillingStore, tenants(), test_api_usage_uses_postgres_store(), test_usage_summary_is_tenant_scoped()
 
-### Community 17 - "outbox.py"
-Cohesion: 0.18
-Nodes (6): build_outbox_store(), InMemoryOutboxStore, OutboxEvent, OutboxStore, PostgresOutboxStore, Auth + durable outbox (same day)
+### Community 17 - "call_tool_endpoint"
+Cohesion: 0.20
+Nodes (5): call_tool_endpoint(), CallToolRequest, list_tools(), call_tool(), list_tool_specs()
 
 ### Community 18 - "investigations/routes.py"
-Cohesion: 0.24
-Nodes (11): add_evidence(), complete_investigation(), CompleteRequest, create_investigation(), CreateInvestigationRequest, EvidenceRequest, get_investigation(), list_investigations() (+3 more)
+Cohesion: 0.14
+Nodes (16): analyze_costs(), AnalyzeCostsRequest, SignalIn, CostSignal, summarize_cost_signals(), add_evidence(), complete_investigation(), CompleteRequest (+8 more)
 
 ### Community 19 - "Domain Model (DDD)"
 Cohesion: 0.12
@@ -206,20 +202,20 @@ Cohesion: 0.12
 Nodes (16): devDependencies, typescript, vitest, typescript, vitest, main, name, private (+8 more)
 
 ### Community 22 - "typing"
-Cohesion: 0.19
-Nodes (6): create_approval(), CreateApprovalRequest, decide_approval(), DecisionRequest, list_approvals(), list_audit()
+Cohesion: 0.28
+Nodes (5): create_approval(), CreateApprovalRequest, decide_approval(), DecisionRequest, list_approvals()
 
 ### Community 23 - "dashboard/page.tsx"
-Cohesion: 0.19
-Nodes (9): DashboardPage(), ROLES, ApiContext, apiFetch(), CostSummary, InvestigationSummary, KnowledgeDocument, resolveBaseUrl() (+1 more)
+Cohesion: 0.21
+Nodes (8): DashboardPage(), ROLES, ApiContext, apiFetch(), CostSummary, InvestigationSummary, KnowledgeDocument, resolveBaseUrl()
 
-### Community 24 - "uuid"
-Cohesion: 0.23
-Nodes (8): _add_event(), _db_available(), _fetch(), tenant(), test_relay_dead_letters_poison_messages(), test_relay_publishes_and_inbox_deduplicates_same_consumer(), test_relay_retries_failed_handler_then_succeeds(), _unpublish()
+### Community 24 - "psycopg"
+Cohesion: 0.07
+Nodes (31): _db_available(), seeded(), test_rls_blocks_other_tenant(), test_run_persists_steps_and_resumes(), _add_event(), _db_available(), _fetch(), tenant() (+23 more)
 
-### Community 25 - "relay.py"
-Cohesion: 0.23
-Nodes (6): default_handlers(), _log(), main(), relay_once(), RelayStats, run_loop()
+### Community 25 - "_actor_from_claims"
+Cohesion: 0.33
+Nodes (4): _actor_from_claims(), _build_jwks_client(), _extract_roles(), _SigningKey
 
 ### Community 26 - "compilerOptions"
 Cohesion: 0.12
@@ -230,36 +226,28 @@ Cohesion: 0.20
 Nodes (5): PostgresCostStore, tenants(), test_api_ingest_and_summary_use_postgres_store(), test_ingest_is_idempotent_and_summary_matches(), test_summary_isolated_between_tenants()
 
 ### Community 28 - "web/package.json"
-Cohesion: 0.14
-Nodes (13): typescript, vitest, name, private, version, eslint, eslint-config-next, react-dom (+5 more)
+Cohesion: 0.13
+Nodes (14): typescript, vitest, name, private, version, eslint, eslint-config-next, react (+6 more)
 
-### Community 29 - "cur_ingest.py"
-Cohesion: 0.26
-Nodes (5): test_ingest_is_tenant_scoped_and_idempotent(), aggregate_by_service(), CostRecord, ingest_cur_csv(), _line_hash()
+### Community 29 - "Testing Strategy"
+Cohesion: 0.33
+Nodes (5): Commands (implemented), Pyramid, Rules, Testing Strategy, Tooling (planned)
 
 ### Community 30 - "Implementation Roadmap (ReleaseCost AI)"
 Cohesion: 0.14
 Nodes (14): Cross-cutting (every phase), Evidence (latest local run), Implementation Roadmap (ReleaseCost AI), Next (not yet implemented), Phase 0 — Foundation (STEP 6) [needs confirmation before starting], Phase 1 — Identity/Org/Integrations (STEP 7a), Phase 2 — Cloud Cost Ingestion & FinOps (STEP 7b), Phase 3 — Infra/GitHub/Observability Intelligence (STEP 7c) (+6 more)
 
 ### Community 31 - "observability.py"
-Cohesion: 0.19
-Nodes (6): _escape(), observe_request(), render_metrics(), set_correlation_id(), timer(), correlation_middleware()
+Cohesion: 0.14
+Nodes (8): _escape(), observe_request(), render_metrics(), reset_metrics(), set_correlation_id(), timer(), correlation_middleware(), test_metrics_endpoint_reports_request_counters_and_histogram()
 
 ### Community 32 - "require_role"
-Cohesion: 0.29
-Nodes (8): require_role(), CostRow, CostSignal, detect_anomalies(), DetectAnomaliesRequest, get_summary(), ingest_costs(), IngestCostsRequest
+Cohesion: 0.17
+Nodes (10): require_role(), list_audit(), CostRow, CostSignal, detect_anomalies(), DetectAnomaliesRequest, get_summary(), ingest_costs() (+2 more)
 
-### Community 33 - "analysis/routes.py"
-Cohesion: 0.27
-Nodes (5): analyze_costs(), AnalyzeCostsRequest, SignalIn, CostSignal, summarize_cost_signals()
-
-### Community 34 - "app/main.py"
-Cohesion: 0.24
-Nodes (4): health(), meta(), metrics(), list_outbox()
-
-### Community 35 - "README.md"
-Cohesion: 0.18
-Nodes (4): Pyramid, Rules, Testing Strategy, Tooling (planned)
+### Community 34 - "metrics"
+Cohesion: 0.50
+Nodes (3): health(), meta(), metrics()
 
 ### Community 36 - "AI Architecture"
 Cohesion: 0.18
@@ -269,12 +257,8 @@ Nodes (10): 1. Goals, 2. Model Abstraction, 4. GraphRAG, 5. Agent Orchestration,
 Cohesion: 0.18
 Nodes (10): name, packageManager, private, scripts, build, dev, lint, test (+2 more)
 
-### Community 38 - "psycopg"
-Cohesion: 0.27
-Nodes (3): apply(), _files(), main()
-
 ### Community 39 - "graph/routes.py"
-Cohesion: 0.33
+Cohesion: 0.28
 Nodes (5): create_edge(), create_node(), EdgeIn, neighbors(), NodeIn
 
 ### Community 40 - "layout.tsx"
@@ -294,11 +278,11 @@ Cohesion: 0.20
 Nodes (9): compilerOptions, declaration, emitDeclarationOnly, noEmit, outDir, rootDir, extends, include (+1 more)
 
 ### Community 44 - "knowledge/routes.py"
-Cohesion: 0.33
+Cohesion: 0.29
 Nodes (4): ingest_document(), IngestDocumentRequest, list_documents(), search()
 
 ### Community 45 - "organizations/routes.py"
-Cohesion: 0.33
+Cohesion: 0.29
 Nodes (4): create_org(), CreateOrgRequest, get_org(), list_orgs()
 
 ### Community 46 - "devDependencies"
@@ -318,11 +302,11 @@ Cohesion: 0.22
 Nodes (8): maxDuration, buildCommand, framework, functions, api/index.py, installCommand, outputDirectory, $schema
 
 ### Community 50 - "billing/routes.py"
-Cohesion: 0.32
+Cohesion: 0.29
 Nodes (3): record_usage(), usage_summary(), UsageIn
 
 ### Community 51 - "integrations/routes.py"
-Cohesion: 0.32
+Cohesion: 0.29
 Nodes (3): create_integration(), CreateIntegrationRequest, list_integrations()
 
 ### Community 52 - "eslint.config.mjs"
@@ -344,10 +328,6 @@ Nodes (7): scripts, build, dev, lint, start, test, typecheck
 ### Community 57 - "dependencies"
 Cohesion: 0.33
 Nodes (6): dependencies, next, react, react-dom, @releasecostai/contracts, @releasecostai/domain
-
-### Community 58 - "worker/main.py"
-Cohesion: 0.53
-Nodes (3): test_health(), health(), WorkerConfig
 
 ### Community 59 - "ADR-0001: Modular Monolith with Domain Modules (Service-Extraction Ready)"
 Cohesion: 0.33
@@ -383,23 +363,23 @@ Nodes (4): AI Evaluation (foundation), Current (Phase 0/1), Planned, Rule
 
 ## Knowledge Gaps
 - **19 isolated node(s):** `releasecostai-api`, `@releasecostai/contracts`, `@releasecostai/domain`, `react-dom`, `@types/node` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 526 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **36 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 531 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **37 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `tenant_transaction()` connect `tenant_transaction` to `test_api_postgres.py`, `knowledge/service.py`, `build_default_server`, `psycopg`, `ApprovalRequest`, `test_graph_postgres.py`, `billing/service.py`, `test_organizations_postgres.py`, `Investigation`, `costs/service.py`, `test_investigations_postgres.py`, `outbox.py`, `typing`, `test_costs_postgres.py`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+- **Why does `tenant_transaction()` connect `tenant_transaction` to `test_api_postgres.py`, `knowledge/service.py`, `build_default_server`, `fastapi_testclient`, `test_graph_postgres.py`, `ApprovalRequest`, `billing/service.py`, `tenant_transaction`, `test_organizations_postgres.py`, `app/main.py`, `costs/service.py`, `test_billing_postgres.py`, `psycopg`, `test_costs_postgres.py`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `ActorContext` (e.g. with `_analyze_cost_anomalies()` and `call_tool()`) actually correct?**
   _`ActorContext` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `releasecostai-api`, `@releasecostai/contracts`, `@releasecostai/domain` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `test_api_postgres.py` be split into smaller, more focused modules?**
   _Cohesion score 0.053830227743271224 - nodes in this community are weakly interconnected._
-- **Why does `ApprovalRequest` connect `ApprovalRequest` to `tenant_transaction`, `build_default_server`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
-- **Are the 10 inferred relationships involving `AgentTask` (e.g. with `FinOpsAgent` and `GitHubAgent`) actually correct?**
-  _`AgentTask` has 10 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Investigation` connect `tenant_transaction` to `ReleaseCost AI — Architecture`?**
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Should `knowledge/service.py` be split into smaller, more focused modules?**
   _Cohesion score 0.06715063520871144 - nodes in this community are weakly interconnected._
+- **Why does `AI Architecture` connect `AI Architecture` to `knowledge/service.py`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
