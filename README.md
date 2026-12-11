@@ -2,7 +2,7 @@
 
 Enterprise SaaS platform for evidence-based cloud cost & operational investigations.
 
-> **Status:** architecture/design phase (greenfield). No runtime implementation yet. See `docs/`.
+> **Status:** early implementation. Working slices: tenant-isolated API + audit, Postgres RLS persistence, OIDC/JWT auth, durable outbox relay, cost ingest/anomaly, investigations, approvals, MCP registry, web pages. No real AWS/GitHub/OTel or LLM calls yet — see `docs/findings-progress.md` for evidence and gaps.
 
 ## What it is (planned)
 ReleaseCost AI correlates AWS cost (CUR), infrastructure changes, GitHub deployments, and observability signals to explain *why* spend/risk changed. A supervisor-orchestrated multi-agent system produces evidence-backed root-cause hypotheses and recommendations (read-only by default).
@@ -31,9 +31,18 @@ infra/          IaC (Terraform)
 docs/           architecture, ADRs, plans
 ```
 
-## Development (once scaffolded)
-Prereqs: Node 20+, Python 3.12+, Docker, Postgres+pgvector, Redis.
-- `make dev` / `pnpm dev` (web) + `uv run` (api/worker) — TBD in foundation step.
+## Development
+Prereqs: Node 20+, Python 3.12+, Docker.
+```bash
+pnpm install
+docker compose up -d postgres redis      # Postgres on host port 5433
+make migrate                             # apply versioned SQL migrations
+pnpm --filter @releasecostai/web dev     # web
+cd apps/api && uv run uvicorn app.main:app --reload   # api
+cd apps/worker && uv run python -m worker.relay --once # drain outbox once
+make py-test                             # api + worker tests (Postgres integration included)
+```
+Local auth uses `AUTH_MODE=header` (`X-Tenant-Id`, `X-Role`). Production must use `AUTH_MODE=oidc` with `OIDC_JWKS_URL`; header mode is refused when `APP_ENV=production`.
 
 ## Safety / honesty
 - No live cloud integrations claimed functional until tested.

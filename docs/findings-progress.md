@@ -34,9 +34,16 @@
 - RLS integration tests against the real DB (`apps/api/tests/integration/`): repository isolation, cross-tenant INSERT rejected with `InsufficientPrivilege`, cross-tenant rows invisible, audit log tenant-scoped, and full HTTP flow with Postgres adapters wired in.
 - `Makefile`: added `db-up` and `migrate` targets.
 
+### Auth + durable outbox (same day)
+- `AUTH_MODE=oidc`: RS256/ES256/ES384 JWT verification via cached JWKS; issuer/audience/exp checks; tenant and role mapped from configurable claims. Header mode stays for local dev; startup refuses header mode in production or oidc mode without a JWKS URL. Tests use a local RSA keypair and stub JWKS (no network).
+- Outbox is now a port with a Postgres adapter (`PostgresOutboxStore`) writing to `app.outbox_events` under RLS.
+- Worker relay (`apps/worker/worker/relay.py`, `python -m worker.relay`): enumerates tenants, claims rows `FOR UPDATE SKIP LOCKED` per tenant transaction, dedupes via `app.inbox_events`, retries failed handlers, and dead-letters poison messages after `max_attempts` (migration `004_outbox_relay.sql`).
+- `make relay-once` drains the outbox locally.
+
 ### Verification (latest local)
-- API: `uv run --extra dev pytest -q` => **26 passed**, 1 warning (StarletteDeprecationWarning).
-- Ruff (api): pass.
+- API: `uv run --extra dev pytest -q` => **34 passed**, 1 warning (StarletteDeprecationWarning).
+- Worker: `uv run --extra dev pytest -q` => **16 passed** (includes real-Postgres relay tests).
+- Ruff (api, worker): pass.
 
 ### Gaps / risks (honest)
 - Integration tests skip automatically when Postgres/app role unreachable; CI has no service container yet, so DB-RLS is not gated in CI.

@@ -97,3 +97,53 @@ def test_unused_targets_are_importable() -> None:
     # Guards against the monkeypatch targets silently drifting.
     assert integration_route_target is not None
     assert audit_log_route_target is not None
+
+
+def test_postgres_outbox_receives_ingested_cost_events(monkeypatch: pytest.MonkeyPatch) -> None:
+    import psycopg
+    from psycopg.rows import dict_row
+
+    from app.core.outbox import PostgresOutboxStore
+
+    t1, t2 = _tenants()
+    try:
+        monkeypatch.setattr(
+            "app.modules.costs.routes.outbox", PostgresOutboxStore()
+        )
+        client = TestClient(app)
+        headers = {"X-Tenant-Id": t1, "X-Actor-Id": "u1", "X-Role": "FINOPS"}
+        resp = client.post(
+            "/v1/costs/ingest",
+            json={
+                "rows": [
+                    {
+                        "account_id": "a-1",
+                        "service": "EC2",
+                        "billing_period": "2026-01",
+                        "amount": "10.00",
+                    }
+                ]
+            },
+            headers=headers,
+        )
+        assert resp.status_code == 200
+
+        with (
+            psycopg.connect(settings.database_url, row_factory=dict_row) as conn,
+            conn.cursor() as cur,
+        ):
+            cur.execute(
+                """
+                SELECT event_type, payload FROM app.outbox_events
+                WHERE tenant_id = %s ORDER BY occurred_at DESC LIMIT 1
+                """,
+                (t1,),
+            )
+            row = cur.fetchone()
+        assert row is not None
+        assert row["event_type"] == "CloudCostIngested"
+        assert row["payload"]["record_count"] == 1
+    finally:
+        with psycopg.connect(settings.database_url) as conn, conn.cursor() as cur:
+            cur.execute("DELETE FROM app.outbox_events WHERE tenant_id IN (%s,%s)", (t1, t2))
+        _cleanup(t1, t2)

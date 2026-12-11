@@ -75,6 +75,7 @@
 - `1a6b407` Analysis/recommendation/report preview endpoints (read-only) + tests.
 - `16367f5` Supervisor/FinOps/RCA agent skeletons (deterministic) + tests.
 - `2026-12-11` Postgres persistence milestone: migration runner (`scripts/migrate.py`), non-superuser app role (`003_app_role.sql`), tenant-isolated Postgres adapters for integrations + audit, RLS integration tests against real DB (API 26 passed).
+- `2026-12-11` OIDC/JWT auth (JWKS, claim mapping, fail-fast guards) + Postgres outbox adapter + durable worker relay with inbox dedupe, retries and dead-lettering (API 34 / worker 16 passed).
 
 ## Evidence (latest local run)
 - API: `pytest` 8 passed (1 warning: Starlette TestClient deprecation) — 2026-12-10.
