@@ -3,5 +3,10 @@
   "framework": "nextjs",
   "installCommand": "corepack enable && pnpm install",
   "buildCommand": "pnpm --filter @releasecostai/web build",
-  "outputDirectory": "apps/web/.next"
+  "outputDirectory": "apps/web/.next",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 30
+    }
+  }
 }

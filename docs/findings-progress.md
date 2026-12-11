@@ -47,6 +47,7 @@
 - Approval gates persisted in Postgres (`007_approvals.sql`), first-decision-wins semantics, tenant-scoped decisions, and `ApprovalRequested`/`ApprovalDecided` outbox events.
 - RAG MVP (`008_knowledge.sql`): tenant-scoped knowledge documents + 384-dim pgvector chunks, HNSW cosine index, offline deterministic `HashingEmbedder`, `POST /v1/knowledge/documents` and `GET /v1/knowledge/search`, and opt-in `use_knowledge` citations in investigation runs.
 - Executable MCP tools (`POST /v1/mcp/call`): read-only tools query real tenant data (cost summary, anomaly detection, investigation retrieval); the write tool `create_investigation` requires an approved approval gate matching `mcp.create_investigation`; every call is audited (ok/denied/invalid).
+- Deployment artifacts: multi-stage-less `apps/api/Dockerfile` and `apps/worker/Dockerfile` built and run locally; API container returned `/health` and `/v1/status` with `database.ok=true`; worker container ran the relay. Added `api/index.py` + root `requirements.txt` for Vercel (unverified without credentials).
 
 ### Verification (latest local)
 - API: `uv run --extra dev pytest -q` => **58 passed**, 1 warning (StarletteDeprecationWarning).

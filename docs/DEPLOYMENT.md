@@ -8,13 +8,15 @@
 
 ## 2. Vercel (web tier)
 - Project: `apps/web` (Next.js, App Router, TS). 
-- Serverless Python functions: `apps/api` endpoints (lightweight only, stateless, time-bounded).
+- Serverless Python functions: `api/index.py` shim mounts the FastAPI app for Vercel (`requirements.txt` pins runtime deps). **Not deploy-verified yet** (no Vercel credentials); the container image is the tested path. Long/DB-heavy work belongs in the worker. 
 - Vercel AI SDK + AI Gateway for app-facing AI.
 - Durable workflow: investigation orchestration uses durable workflow abstraction; state persisted in Postgres; long steps delegated to worker tier via queue.
 - Env vars (examples): `DATABASE_URL`, `REDIS_URL`, `AUTH_*`, `AI_GATEWAY_*`, `QUEUE_*`, `OTEL_*`, `APP_ENV`.
 
 ## 3. Worker Tier (external, independently deployable)
 - Container image from `apps/worker` (Python). Runs: outbox relay, queue consumers, ingestion jobs, agent execution, MCP tool servers (internal).
+- Built and verified locally: `docker build -f apps/worker/Dockerfile -t releasecostai-worker:local .` then `python -m worker.relay --once` (image runs the durable relay by default).
+- API image: `docker build -f apps/api/Dockerfile -t releasecostai-api:local .`; verified serving `/health` and `/v1/status` with `database.ok=true` against Postgres. This container is the tested deployment path today.
 - Default: AWS ECS Fargate services (consumers) + scheduled tasks (ingestion) near S3/Athena; SQS + DLQ.
 - Alternatives: Cloud Run / Kubernetes / plain Docker. Same image, config-driven adapters.
 - **Not on Vercel:** Kafka brokers, Ollama, heavy Polars jobs, always-on consumers.
