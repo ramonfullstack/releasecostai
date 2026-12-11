@@ -46,9 +46,10 @@
 - Integration tests cover store isolation, evidence/completion, idempotent re-ingest, cross-tenant INSERT rejection, and full HTTP flows with Postgres adapters.
 - Approval gates persisted in Postgres (`007_approvals.sql`), first-decision-wins semantics, tenant-scoped decisions, and `ApprovalRequested`/`ApprovalDecided` outbox events.
 - RAG MVP (`008_knowledge.sql`): tenant-scoped knowledge documents + 384-dim pgvector chunks, HNSW cosine index, offline deterministic `HashingEmbedder`, `POST /v1/knowledge/documents` and `GET /v1/knowledge/search`, and opt-in `use_knowledge` citations in investigation runs.
+- Executable MCP tools (`POST /v1/mcp/call`): read-only tools query real tenant data (cost summary, anomaly detection, investigation retrieval); the write tool `create_investigation` requires an approved approval gate matching `mcp.create_investigation`; every call is audited (ok/denied/invalid).
 
 ### Verification (latest local)
-- API: `uv run --extra dev pytest -q` => **53 passed**, 1 warning (StarletteDeprecationWarning).
+- API: `uv run --extra dev pytest -q` => **58 passed**, 1 warning (StarletteDeprecationWarning).
 - Worker: `uv run --extra dev pytest -q` => **16 passed** (includes real-Postgres relay tests).
 - Ruff (api, worker): pass.
 

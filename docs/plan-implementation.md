@@ -79,6 +79,7 @@
 - `2026-12-11` Investigations/evidence and cost records persisted in Postgres with RLS; idempotent set-based cost ingest (API 42 passed).
 - `2026-12-11` Approval gates persisted with first-decision-wins semantics + approval events (API 44 passed).
 - `2026-12-11` RAG MVP: pgvector knowledge store, offline embedder, tenant-scoped search, opt-in investigation citations (API 53 passed).
+- `2026-12-11` Executable MCP tool registry with read-only tools, approval-gated writes and audit on every call (API 58 passed).
 
 ## Evidence (latest local run)
 - API: `pytest` 8 passed (1 warning: Starlette TestClient deprecation) — 2026-12-10.

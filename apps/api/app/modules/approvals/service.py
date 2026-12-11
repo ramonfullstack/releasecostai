@@ -36,6 +36,8 @@ class ApprovalRepository(Protocol):
 
     def list_for_tenant(self, tenant_id: str) -> list[ApprovalRequest]: ...
 
+    def get(self, approval_id: str, *, tenant_id: str) -> ApprovalRequest | None: ...
+
     def decide(
         self, *, approval_id: str, tenant_id: str, actor_id: str, approve: bool
     ) -> ApprovalRequest: ...
@@ -71,6 +73,12 @@ class ApprovalStore:
 
     def list_for_tenant(self, tenant_id: str) -> list[ApprovalRequest]:
         return [i for i in self.items.values() if i.tenant_id == tenant_id]
+
+    def get(self, approval_id: str, *, tenant_id: str) -> ApprovalRequest | None:
+        req = self.items.get(approval_id)
+        if req is None or req.tenant_id != tenant_id:
+            return None
+        return req
 
     def decide(
         self, *, approval_id: str, tenant_id: str, actor_id: str, approve: bool
@@ -144,6 +152,12 @@ class PostgresApprovalStore:
             cur.execute(f"{_SELECT} ORDER BY created_at DESC")
             rows = cur.fetchall()
         return [_to_approval(r) for r in rows]
+
+    def get(self, approval_id: str, *, tenant_id: str) -> ApprovalRequest | None:
+        with tenant_transaction(tenant_id) as cur:
+            cur.execute(f"{_SELECT} WHERE id = %s", (approval_id,))
+            row = cur.fetchone()
+        return None if row is None else _to_approval(row)
 
     def decide(
         self, *, approval_id: str, tenant_id: str, actor_id: str, approve: bool
