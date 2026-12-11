@@ -51,9 +51,11 @@
 - Web dashboard (`/dashboard`): client page loads cost summary, investigations and knowledge documents from the API using dev-auth headers, with a configurable API base. Web tests/typecheck/build pass (`/dashboard` is a static route).
 - Security fix: `GET /v1/organizations` no longer lists every tenant. It returns only the caller's organization, and `GET /v1/organizations/{id}` returns 404 for other tenants. Added a Postgres organization adapter (upsert by tenant id) and integration tests.
 - Billing usage metering persisted in Postgres (`009_usage_records.sql`) with RLS; per-meter `SUM` summaries are tenant-scoped.
+- GraphRAG persistence (`010_graph.sql`): tenant-scoped graph nodes/edges, idempotent upserts, recursive-CTE traversal bounded by depth, RLS on both tables.
+- Observability: `/metrics` exposes Prometheus counters + a duration histogram per route template (no raw-id cardinality). The HTTP middleware records every request and keeps the correlation-id header.
 
 ### Verification (latest local)
-- API: `uv run --extra dev pytest -q` => **61 passed**, 1 warning (StarletteDeprecationWarning).
+- API: `uv run --extra dev pytest -q` => **64 passed**, 1 warning (StarletteDeprecationWarning).
 - Worker: `uv run --extra dev pytest -q` => **16 passed** (includes real-Postgres relay tests).
 - Ruff (api, worker): pass.
 - Web: `vitest` 5 passed; `tsc --noEmit` pass; `next build` pass (`/`, `/dashboard`, `/investigations`, `/api/health`).

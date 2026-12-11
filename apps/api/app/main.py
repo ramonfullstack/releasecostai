@@ -1,7 +1,13 @@
 from fastapi import FastAPI, Request
+from fastapi.responses import PlainTextResponse
 
 from app.core.config import settings
-from app.core.observability import set_correlation_id
+from app.core.observability import (
+    observe_request,
+    render_metrics,
+    set_correlation_id,
+    timer,
+)
 from app.modules.analysis.routes import router as analysis_router
 from app.modules.approvals.routes import router as approvals_router
 from app.modules.audit.routes import router as audit_router
@@ -36,9 +42,17 @@ app = FastAPI(
 @app.middleware("http")
 async def correlation_middleware(request: Request, call_next):
     cid = set_correlation_id(request.headers.get("X-Correlation-Id"))
-    response = await call_next(request)
-    response.headers["X-Correlation-Id"] = cid
-    return response
+    started = timer()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        response.headers["X-Correlation-Id"] = cid
+        return response
+    finally:
+        route = request.scope.get("route")
+        path = getattr(route, "path", None) or request.url.path
+        observe_request(request.method, path, status, timer() - started)
 
 app.include_router(status_router)
 app.include_router(organizations_router)
@@ -60,6 +74,13 @@ app.include_router(audit_router)
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "releasecostai-api"}
+
+
+@app.get("/metrics", response_class=PlainTextResponse, include_in_schema=False)
+def metrics() -> str:
+    # Internal scrape endpoint. Restrict at the ingress in production; it is not
+    # tenant data, but it exposes traffic shape.
+    return render_metrics()
 
 
 @app.get("/v1/meta")
