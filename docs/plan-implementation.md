@@ -92,6 +92,7 @@
 - Web: `pnpm typecheck` pass; `pnpm test` pass (1); `pnpm build` pass.
 
 ## Next (not yet implemented)
+See `docs/findings-gaps.md` for the evidence-backed gap register (P0–P2) and ordering.
 - Real OIDC/JWT auth + persisted RBAC membership checks.
 - CI service container for Postgres so RLS integration tests gate merges.
 - Migrate remaining modules (investigations, costs, billing, approvals) to Postgres adapters.
