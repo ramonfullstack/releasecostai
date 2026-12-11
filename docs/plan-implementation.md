@@ -78,6 +78,7 @@
 - `2026-12-11` OIDC/JWT auth (JWKS, claim mapping, fail-fast guards) + Postgres outbox adapter + durable worker relay with inbox dedupe, retries and dead-lettering (API 34 / worker 16 passed).
 - `2026-12-11` Investigations/evidence and cost records persisted in Postgres with RLS; idempotent set-based cost ingest (API 42 passed).
 - `2026-12-11` Approval gates persisted with first-decision-wins semantics + approval events (API 44 passed).
+- `2026-12-11` RAG MVP: pgvector knowledge store, offline embedder, tenant-scoped search, opt-in investigation citations (API 53 passed).
 
 ## Evidence (latest local run)
 - API: `pytest` 8 passed (1 warning: Starlette TestClient deprecation) — 2026-12-10.

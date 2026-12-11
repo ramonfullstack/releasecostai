@@ -35,6 +35,8 @@ Fallback chain per task class; circuit breaker per provider; health checks. Conf
 
 Tenant isolation: every query includes `tenant_id` filter + RLS. Retrieval returns evidence objects, not free text authority.
 
+**Implemented (MVP):** `POST /v1/knowledge/documents` chunks text into 120-word windows with 20-word overlap and stores 384-dim embeddings in `app.knowledge_chunks` (pgvector, RLS); `GET /v1/knowledge/search` runs cosine distance (`<=>`) top-k per tenant. The default `HashingEmbedder` is deterministic and offline so retrieval is testable without an external provider; swap it behind `EmbeddingProvider` for a semantic model. Investigation runs can opt into retrieval (`use_knowledge`, `knowledge_query`) and record a `knowledge_base` evidence item with citations (titles + chunk indexes + scores). Hybrid BM25 + rerank are still pending.
+
 ## 4. GraphRAG
 - GraphStore abstraction over Postgres edge tables (MVP). 
 - Query planner: resolve entities -> bounded graph traversal -> collect node evidence -> feed RAG/agent.

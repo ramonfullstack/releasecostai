@@ -8,6 +8,7 @@ from app.core.security import ActorContext, get_actor, require_role
 from app.modules.analysis.service import CostSignal, summarize_cost_signals
 from app.modules.audit.service import audit_log
 from app.modules.investigations.service import investigation_store
+from app.modules.knowledge.service import knowledge_service
 
 router = APIRouter(prefix="/v1/investigations", tags=["investigations"])
 ActorDep = Annotated[ActorContext, Depends(get_actor)]
@@ -38,6 +39,8 @@ class SignalIn(BaseModel):
 class RunInvestigationRequest(BaseModel):
     signals: list[SignalIn] = []
     deployments: list[dict] = []
+    use_knowledge: bool = False
+    knowledge_query: str | None = None
 
 
 @router.post("")
@@ -138,6 +141,29 @@ def run_investigation(investigation_id: str, body: RunInvestigationRequest, acto
         "details": analysis,
     }
     inv = investigation_store.add_evidence(inv_id=investigation_id, tenant_id=actor.tenant_id, evidence=evidence)
+
+    if body.use_knowledge:
+        hits = knowledge_service.search(
+            tenant_id=actor.tenant_id,
+            query=body.knowledge_query or inv.objective,
+            limit=3,
+        )
+        if hits:
+            inv = investigation_store.add_evidence(
+                inv_id=investigation_id,
+                tenant_id=actor.tenant_id,
+                evidence={
+                    "source_type": "knowledge_base",
+                    "summary": "Retrieved: " + "; ".join(sorted({h.title for h in hits})),
+                    "confidence": 0.4,
+                    "details": {
+                        "hits": [
+                            {"title": h.title, "score": round(h.score, 4), "chunk_index": h.chunk_index}
+                            for h in hits
+                        ]
+                    },
+                },
+            )
 
     dep_note = f"; deployments observed={len(body.deployments)}" if body.deployments else "; no deployment evidence"
     conclusion = {

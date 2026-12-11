@@ -11,6 +11,7 @@ from app.modules.events.routes import router as events_router
 from app.modules.graph.routes import router as graph_router
 from app.modules.integrations.routes import router as integrations_router
 from app.modules.investigations.routes import router as investigations_router
+from app.modules.knowledge.routes import router as knowledge_router
 from app.modules.mcp.routes import router as mcp_router
 from app.modules.organizations.routes import router as organizations_router
 from app.modules.recommendations.routes import router as recommendations_router
@@ -44,6 +45,7 @@ app.include_router(organizations_router)
 app.include_router(integrations_router)
 app.include_router(costs_router)
 app.include_router(investigations_router)
+app.include_router(knowledge_router)
 app.include_router(analysis_router)
 app.include_router(recommendations_router)
 app.include_router(reports_router)
