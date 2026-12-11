@@ -43,3 +43,6 @@ apps/web/tsconfig.tsbuildinfo
 # uv
 .uv-cache/
 **/.uv-cache/
+
+# graphify local extraction cache
+graphify-out/cache/
