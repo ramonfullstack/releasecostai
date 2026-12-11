@@ -5,6 +5,8 @@ Zero Trust, least privilege, defense in depth, tenant isolation by default, audi
 
 ## 2. Identity & Auth
 - OAuth2/OIDC (external IdP). Signed JWT access tokens; short-lived; refresh via secure rotation.
+- Implemented: `AUTH_MODE=oidc` validates RS256/ES384 JWTs against a cached JWKS, checks `iss`/`aud`/`exp`, and derives tenant + role from configurable claims (`OIDC_TENANT_CLAIM`, `OIDC_ROLES_CLAIM`). Unsupported algorithms are rejected before signature verification.
+- Fail-fast guards: `AUTH_MODE=header` is refused when `APP_ENV=production`; `AUTH_MODE=oidc` requires `OIDC_JWKS_URL`. Header mode exists for local dev and tests only.
 - Sessions (web): httpOnly, secure, sameSite cookies; CSRF protection for state-changing routes.
 - Service-to-service: signed service tokens / workload identity (no shared static secrets).
 

@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Request
 
+from app.core.config import settings
 from app.core.observability import set_correlation_id
 from app.modules.analysis.routes import router as analysis_router
 from app.modules.approvals.routes import router as approvals_router
@@ -15,6 +16,14 @@ from app.modules.organizations.routes import router as organizations_router
 from app.modules.recommendations.routes import router as recommendations_router
 from app.modules.reports.routes import router as reports_router
 from app.modules.status import router as status_router
+
+if settings.auth_mode not in {"header", "oidc"}:
+    raise RuntimeError(f"unsupported AUTH_MODE: {settings.auth_mode}")
+if settings.auth_mode == "header" and settings.app_env == "production":
+    raise RuntimeError("AUTH_MODE=header is not allowed when APP_ENV=production")
+if settings.auth_mode == "oidc" and not settings.oidc_jwks_url:
+    raise RuntimeError("OIDC_JWKS_URL is required when AUTH_MODE=oidc")
+
 
 app = FastAPI(
     title="ReleaseCost AI API",

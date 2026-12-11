@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     repository_mode: str = "memory"  # memory | postgres
     redis_url: str = "redis://localhost:6379"
     auth_mode: str = "header"  # header (dev) | oidc (prod)
+    oidc_jwks_url: str = ""
+    oidc_issuer: str = ""
+    oidc_audience: str = "releasecostai-api"
+    oidc_tenant_claim: str = "tenant_id"
+    oidc_roles_claim: str = "roles"
     default_tenant_id: str = "00000000-0000-0000-0000-000000000001"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
