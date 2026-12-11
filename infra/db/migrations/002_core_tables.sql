@@ -1,5 +1,4 @@
--- Phase 1 core tables (versioned migration draft). Apply with migration tool in CI/CD.
-BEGIN;
+-- Phase 1 core tables. Applied by scripts/migrate.py inside a transaction.
 
 CREATE TABLE IF NOT EXISTS app.organizations (
   id UUID PRIMARY KEY,
@@ -57,4 +56,3 @@ CREATE POLICY tenant_isolation_outbox ON app.outbox_events
   USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
   WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
 
-COMMIT;

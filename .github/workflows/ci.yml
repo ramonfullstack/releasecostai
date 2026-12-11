@@ -24,13 +24,34 @@ jobs:
 
   python:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: releasecostai
+          POSTGRES_PASSWORD: releasecostai
+          POSTGRES_DB: releasecostai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U releasecostai"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://releasecostai:releasecostai@localhost:5432/releasecostai
+      APP_DATABASE_URL: postgresql://releasecostai_app:releasecostai_app@localhost:5432/releasecostai
+      REPOSITORY_MODE: memory
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: API tests
+      - name: Apply migrations
+        working-directory: apps/api
+        run: uv run python ../../scripts/migrate.py
+      - name: API tests (includes Postgres RLS integration)
         working-directory: apps/api
         run: uv run --extra dev pytest
       - name: Worker tests

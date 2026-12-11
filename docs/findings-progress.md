@@ -24,8 +24,23 @@
 - `docker compose up -d postgres redis`: redis started healthy; postgres failed to bind `5432` because host port 5432 is already in use. DB connectivity probe endpoint exists but local postgres container was not started by this compose run.
 
 
+## 2026-12-11
+### FACTS (evidence)
+- Postgres (pgvector/pg16) and Redis are running via docker compose; host port changed `5432 -> 5433` (`docker-compose.yml`) because host 5432 was occupied.
+- Added `scripts/migrate.py`: forward-only runner that applies `infra/db/init/*.sql` then `infra/db/migrations/*.sql`, recording each file once in `app.schema_migrations`. Verified: migrations `001_init.sql`, `002_core_tables.sql`, `003_app_role.sql` applied; rerun prints `no pending migrations`.
+- Added `infra/db/migrations/003_app_role.sql`: non-superuser `releasecostai_app` role with DML grants. This is what makes RLS actually apply (superusers bypass RLS).
+- Added tenant-isolated Postgres adapters behind ports: `apps/api/app/modules/integrations/repository.py` (`PostgresIntegrationRepository`) and `apps/api/app/modules/audit/service.py` (`PostgresAuditRepository`), selected by `REPOSITORY_MODE=postgres`; in-memory adapters remain the default for unit tests.
+- `apps/api/app/core/db.py`: `tenant_transaction()` sets `app.tenant_id` with `set_config(..., is_local=true)` per transaction, using `APP_DATABASE_URL` (the non-superuser app role).
+- RLS integration tests against the real DB (`apps/api/tests/integration/`): repository isolation, cross-tenant INSERT rejected with `InsufficientPrivilege`, cross-tenant rows invisible, audit log tenant-scoped, and full HTTP flow with Postgres adapters wired in.
+- `Makefile`: added `db-up` and `migrate` targets.
+
+### Verification (latest local)
+- API: `uv run --extra dev pytest -q` => **26 passed**, 1 warning (StarletteDeprecationWarning).
+- Ruff (api): pass.
+
 ### Gaps / risks (honest)
-- No real DB persistence/RLS runtime verification (Docker daemon not running when checked). 
+- Integration tests skip automatically when Postgres/app role unreachable; CI has no service container yet, so DB-RLS is not gated in CI.
+- RLS policies exist for `integrations`, `audit_log`, `outbox_events`; other modules still use in-memory stores.
 - Auth is dev header mode only; no OIDC/JWT.
 - No real AWS/GitHub/OTel/MCP execution, no real LLM calls, no durable workflow engine, no Vercel deploy.
 - Agent results are deterministic placeholders; not autonomous investigations.

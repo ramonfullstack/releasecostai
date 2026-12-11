@@ -74,6 +74,7 @@
 - `ed24e9a` Investigation API skeleton (tenant-scoped) + tests.
 - `1a6b407` Analysis/recommendation/report preview endpoints (read-only) + tests.
 - `16367f5` Supervisor/FinOps/RCA agent skeletons (deterministic) + tests.
+- `2026-12-11` Postgres persistence milestone: migration runner (`scripts/migrate.py`), non-superuser app role (`003_app_role.sql`), tenant-isolated Postgres adapters for integrations + audit, RLS integration tests against real DB (API 26 passed).
 
 ## Evidence (latest local run)
 - API: `pytest` 8 passed (1 warning: Starlette TestClient deprecation) — 2026-12-10.
@@ -83,7 +84,8 @@
 
 ## Next (not yet implemented)
 - Real OIDC/JWT auth + persisted RBAC membership checks.
-- Postgres repository layer + RLS integration tests against real DB.
+- CI service container for Postgres so RLS integration tests gate merges.
+- Migrate remaining modules (investigations, costs, billing, approvals) to Postgres adapters.
 - Outbox relay/consumer runtime; SQS adapter; DLQ handling.
 - Real CUR S3/Athena/Polars pipeline and dashboard read models.
 - MCP tool servers with schema/authz/audit; durable workflow orchestration.
