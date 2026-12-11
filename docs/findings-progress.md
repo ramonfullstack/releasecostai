@@ -44,9 +44,10 @@
 - Investigations + evidence persisted in Postgres (`005_investigations.sql`) with RLS; in-memory adapter kept for unit tests. Cross-tenant ids now return 404 instead of 403 so existence is not leaked.
 - Cost records persisted in Postgres (`006_cost_records.sql`): idempotent ingest via a natural-key unique constraint and set-based `unnest` insert; summary aggregates `SUM` per service under RLS.
 - Integration tests cover store isolation, evidence/completion, idempotent re-ingest, cross-tenant INSERT rejection, and full HTTP flows with Postgres adapters.
+- Approval gates persisted in Postgres (`007_approvals.sql`), first-decision-wins semantics, tenant-scoped decisions, and `ApprovalRequested`/`ApprovalDecided` outbox events.
 
 ### Verification (latest local)
-- API: `uv run --extra dev pytest -q` => **42 passed**, 1 warning (StarletteDeprecationWarning).
+- API: `uv run --extra dev pytest -q` => **44 passed**, 1 warning (StarletteDeprecationWarning).
 - Worker: `uv run --extra dev pytest -q` => **16 passed** (includes real-Postgres relay tests).
 - Ruff (api, worker): pass.
 

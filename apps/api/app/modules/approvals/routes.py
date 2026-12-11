@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from app.core.outbox import outbox
 from app.core.security import ActorContext, get_actor, require_role
 from app.modules.approvals.service import approval_store
 from app.modules.audit.service import audit_log
@@ -38,6 +39,15 @@ def create_approval(body: CreateApprovalRequest, actor: ActorDep) -> dict:
         target_type="approval",
         target_id=req.id,
     )
+    outbox.add(
+        tenant_id=actor.tenant_id,
+        event_type="ApprovalRequested",
+        payload={
+            "approval_id": req.id,
+            "action_type": req.action_type,
+            "target_ref": req.target_ref,
+        },
+    )
     return req.__dict__
 
 
@@ -62,5 +72,10 @@ def decide_approval(approval_id: str, body: DecisionRequest, actor: ActorDep) ->
         target_type="approval",
         target_id=req.id,
         outcome=req.status,
+    )
+    outbox.add(
+        tenant_id=actor.tenant_id,
+        event_type="ApprovalDecided",
+        payload={"approval_id": req.id, "status": req.status, "decided_by": actor.actor_id},
     )
     return req.__dict__
