@@ -81,6 +81,7 @@
 - `2026-12-11` RAG MVP: pgvector knowledge store, offline embedder, tenant-scoped search, opt-in investigation citations (API 53 passed).
 - `2026-12-11` Executable MCP tool registry with read-only tools, approval-gated writes and audit on every call (API 58 passed).
 - `2026-12-11` Security fix: no cross-tenant organization listing; Postgres org adapter (API 59 passed).
+- `2026-12-11` Billing usage metering persisted with RLS (API 61 passed).
 
 ## Evidence (latest local run)
 - API: `pytest` 8 passed (1 warning: Starlette TestClient deprecation) — 2026-12-10.
