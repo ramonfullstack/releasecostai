@@ -65,4 +65,10 @@ def test_cross_tenant_org_get_denied() -> None:
     assert created.status_code == 200
 
     denied = client.get("/v1/organizations/t1", headers=h2)
-    assert denied.status_code == 403
+    assert denied.status_code == 404  # cross-tenant ids do not leak existence
+
+    # A tenant only ever sees its own organization in the list.
+    assert client.get("/v1/organizations", headers=h1).json()["items"] == [
+        {"id": "t1", "name": "Acme"}
+    ]
+    assert client.get("/v1/organizations", headers=h2).json()["items"] == []

@@ -18,7 +18,7 @@ class CreateOrgRequest(BaseModel):
 @router.post("")
 def create_org(body: CreateOrgRequest, actor: ActorDep) -> dict:
     require_role(actor, {"OWNER", "ADMIN"})
-    org = org_store.create(name=body.name, org_id=actor.tenant_id)
+    org = org_store.create(tenant_id=actor.tenant_id, name=body.name)
     audit_log.record(
         tenant_id=actor.tenant_id,
         actor_id=actor.actor_id,
@@ -31,15 +31,16 @@ def create_org(body: CreateOrgRequest, actor: ActorDep) -> dict:
 
 @router.get("")
 def list_orgs(actor: ActorDep) -> dict:
-    _ = actor
-    return {"items": [{"id": o.id, "name": o.name} for o in org_store.list()]}
+    # A caller can only ever see their own organization; there is no global list.
+    org = org_store.get(tenant_id=actor.tenant_id)
+    return {"items": [] if org is None else [{"id": org.id, "name": org.name}]}
 
 
 @router.get("/{org_id}")
 def get_org(org_id: str, actor: ActorDep) -> dict:
-    if org_id != actor.tenant_id and actor.role not in {"OWNER", "ADMIN"}:
-        raise HTTPException(status_code=403, detail="cross-tenant access denied")
-    org = org_store.get(org_id)
-    if not org:
+    if org_id != actor.tenant_id:
+        raise HTTPException(status_code=404, detail="organization not found")
+    org = org_store.get(tenant_id=actor.tenant_id)
+    if org is None:
         raise HTTPException(status_code=404, detail="organization not found")
     return {"id": org.id, "name": org.name}

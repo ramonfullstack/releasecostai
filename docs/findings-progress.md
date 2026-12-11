@@ -49,9 +49,10 @@
 - Executable MCP tools (`POST /v1/mcp/call`): read-only tools query real tenant data (cost summary, anomaly detection, investigation retrieval); the write tool `create_investigation` requires an approved approval gate matching `mcp.create_investigation`; every call is audited (ok/denied/invalid).
 - Deployment artifacts: multi-stage-less `apps/api/Dockerfile` and `apps/worker/Dockerfile` built and run locally; API container returned `/health` and `/v1/status` with `database.ok=true`; worker container ran the relay. Added `api/index.py` + root `requirements.txt` for Vercel (unverified without credentials).
 - Web dashboard (`/dashboard`): client page loads cost summary, investigations and knowledge documents from the API using dev-auth headers, with a configurable API base. Web tests/typecheck/build pass (`/dashboard` is a static route).
+- Security fix: `GET /v1/organizations` no longer lists every tenant. It returns only the caller's organization, and `GET /v1/organizations/{id}` returns 404 for other tenants. Added a Postgres organization adapter (upsert by tenant id) and integration tests.
 
 ### Verification (latest local)
-- API: `uv run --extra dev pytest -q` => **58 passed**, 1 warning (StarletteDeprecationWarning).
+- API: `uv run --extra dev pytest -q` => **59 passed**, 1 warning (StarletteDeprecationWarning).
 - Worker: `uv run --extra dev pytest -q` => **16 passed** (includes real-Postgres relay tests).
 - Ruff (api, worker): pass.
 - Web: `vitest` 5 passed; `tsc --noEmit` pass; `next build` pass (`/`, `/dashboard`, `/investigations`, `/api/health`).
