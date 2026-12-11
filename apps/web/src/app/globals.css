@@ -10,3 +10,16 @@ p { color: var(--muted); line-height: 1.6; }
 .card h3 { margin: 0 0 8px; font-size: 16px; }
 .card p { margin: 0; font-size: 14px; }
 code { color: #c7d2fe; }
+
+nav.site { display: flex; gap: 16px; padding: 20px 24px; border-bottom: 1px solid #243055; max-width: 960px; margin: 0 auto; }
+nav.site a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav.site a:hover { color: var(--accent); }
+.panel { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; background: var(--card); border: 1px solid #243055; border-radius: 12px; padding: 20px; margin-top: 24px; }
+.panel label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.panel input, .panel select { background: #0b1020; border: 1px solid #2b3866; border-radius: 8px; padding: 10px; color: var(--fg); font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+.actions button { background: var(--accent); color: #04231f; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+.actions button:disabled { opacity: .5; cursor: wait; }
+.error { color: #fda4af; }
+section.card { margin-top: 16px; }
+section.card ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.8; }

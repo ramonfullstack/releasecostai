@@ -37,7 +37,7 @@ Prereqs: Node 20+, Python 3.12+, Docker.
 pnpm install
 docker compose up -d postgres redis      # Postgres on host port 5433
 make migrate                             # apply versioned SQL migrations
-pnpm --filter @releasecostai/web dev     # web
+pnpm --filter @releasecostai/web dev     # web (dashboard at /dashboard)
 cd apps/api && uv run uvicorn app.main:app --reload   # api
 cd apps/worker && uv run python -m worker.relay --once # drain outbox once
 make py-test                             # api + worker tests (Postgres integration included)
