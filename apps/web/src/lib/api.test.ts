@@ -13,7 +13,7 @@ describe("resolveBaseUrl", () => {
 });
 
 describe("apiFetch", () => {
-  it("sends dev-auth headers and no-store", async () => {
+  it("uses the same-origin server proxy and no-store", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ ok: true }), {
         status: 200,
@@ -31,11 +31,10 @@ describe("apiFetch", () => {
 
     expect(result).toEqual({ ok: true });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("http://api.local/v1/costs/summary");
+    expect(url).toBe("/api/proxy/v1/costs/summary");
     const headers = new Headers(init.headers);
-    expect(headers.get("X-Tenant-Id")).toBe("t1");
-    expect(headers.get("X-Role")).toBe("VIEWER");
-    expect(headers.get("X-Actor-Id")).toBe("web-test");
+    expect(headers.has("X-Tenant-Id")).toBe(false);
+    expect(headers.has("X-Role")).toBe(false);
     expect(init.cache).toBe("no-store");
   });
 

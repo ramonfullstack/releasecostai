@@ -12,6 +12,8 @@ p { color: var(--muted); line-height: 1.6; }
 code { color: #c7d2fe; }
 
 nav.site { display: flex; gap: 16px; padding: 20px 24px; border-bottom: 1px solid #243055; max-width: 960px; margin: 0 auto; }
+nav.site .auth-controls { display: flex; align-items: center; gap: 12px; margin-left: auto; color: var(--muted); font-size: 14px; }
+nav.site button { background: var(--accent); color: #04231f; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 600; cursor: pointer; margin-left: auto; }
 nav.site a { color: var(--muted); text-decoration: none; font-size: 14px; }
 nav.site a:hover { color: var(--accent); }
 .panel { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; background: var(--card); border: 1px solid #243055; border-radius: 12px; padding: 20px; margin-top: 24px; }

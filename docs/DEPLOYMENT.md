@@ -20,8 +20,18 @@ setting. `apps/web/vercel.json` already pins the framework, install and build co
 - Framework preset: Next.js
 - Install: `cd ../.. && corepack enable && pnpm install` (pnpm workspace root)
 - Build: `pnpm --filter @releasecostai/web build` (outputs `apps/web/.next`)
-- Env vars (examples): `NEXT_PUBLIC_API_BASE_URL=https://<api-host>`, `DATABASE_URL`,
-  `REDIS_URL`, `AUTH_*`, `AI_GATEWAY_*`, `QUEUE_*`, `OTEL_*`, `APP_ENV`.
+- Required production env vars: `NEXT_PUBLIC_AUTH_MODE=oidc`, `AUTH_SECRET` (random secret),
+  `AUTH_OIDC_ISSUER`, `AUTH_OIDC_ID`, `AUTH_OIDC_SECRET`, `AUTH_OIDC_SCOPE` (including the
+  API scope required by the selected IdP), and `API_BASE_URL=https://<api-host>`. Set
+  `AUTH_OIDC_AUDIENCE` when the IdP requires an explicit audience parameter.
+  Keep the API URL server-side; browser API calls go through the web BFF.
+- Configure the OIDC client callback URL as `https://<web-domain>/api/auth/callback/oidc`.
+  The provider must support Authorization Code + PKCE and issue an API access token whose
+  `aud` is `releasecostai-api` and whose `tenant_id` and `roles` claims match the API's
+  `OIDC_TENANT_CLAIM` and `OIDC_ROLES_CLAIM`. Configure the same issuer, audience, and claim
+  names on the API (`AUTH_MODE=oidc`, `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`).
+  No specific IdP is assumed; discovery, callback, claims, and token audience still require
+  verification against the chosen IdP before production use.
 
 If you prefer a single project at the repo root, the alternative is moving the Next.js app
 to the root — not done here because the monorepo keeps web/api/worker separate.
@@ -33,6 +43,10 @@ to the root — not done here because the monorepo keeps web/api/worker separate
 - Env: `APP_ENV`, `DATABASE_URL`, `APP_DATABASE_URL`, `REPOSITORY_MODE=postgres`,
   `AUTH_MODE=oidc`, `OIDC_*`, and `CORS_ALLOW_ORIGINS=https://<web-domain>` (the web app runs
   on a different origin, so the browser needs CORS; `*` is refused when `APP_ENV=production`).
+- Web production auth uses the OIDC Authorization Code + PKCE flow and a server-side BFF
+  proxy. The BFF forwards only the access token as `Authorization: Bearer`; it does not trust
+  browser-supplied tenant or role headers. Set `AUTH_SECRET` and the `AUTH_OIDC_*` variables
+  in the Vercel project. Never set `NEXT_PUBLIC_AUTH_MODE=oidc` without configuring these.
 - Status: **not deploy-verified** (no credentials). The container image in
   `apps/api/Dockerfile` is the tested path; DB-heavy and long-running work belongs in the
   worker tier. For a quick demo you can run `REPOSITORY_MODE=memory`, but state is per

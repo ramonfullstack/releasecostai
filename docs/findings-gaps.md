@@ -47,10 +47,12 @@ real external data, real model calls, real deployment, and enterprise access con
 - FIXED 2026-12-11: `CORSMiddleware` is now configured from `CORS_ALLOW_ORIGINS`
   (`apps/api/app/main.py`, `app/core/config.py`), default `http://localhost:3000`, `*` refused
   in production, with preflight tests (`apps/api/tests/test_cors.py`).
-- FACT (remaining): the dashboard is a client component that sends `X-Role` headers
-  (`apps/web/src/lib/api.ts`); there is no web login/session for OIDC, so production still has
-  no browser auth path. Required: OIDC PKCE login in the web app, bearer token forwarding,
-  and/or a BFF route that holds the session server-side.
+- IMPLEMENTED (local code, not IdP-verified): web OIDC Authorization Code + PKCE login and
+  server-side session proxy in `apps/web/auth.ts` and `apps/web/src/app/api/proxy/[...path]/route.ts`.
+  The proxy forwards the session-held bearer token and does not forward browser tenant/role
+  headers. The selected IdP must issue the API audience and configured `tenant_id`/`roles`
+  claims; callback, discovery, claims, and production cookie/session behavior still require
+  verification against the actual IdP and deployed domains.
 - Also fixed: the Vercel `NEXT_NO_VERSION` failure came from the monorepo layout — Vercel reads
   `package.json` at the project Root Directory, which must be `apps/web` (see
   `docs/DEPLOYMENT.md` §2.1 and `apps/web/vercel.json`).

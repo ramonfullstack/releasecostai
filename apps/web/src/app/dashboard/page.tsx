@@ -12,8 +12,8 @@ import {
 const ROLES = ["ADMIN", "OWNER", "FINOPS", "ENGINEER", "AUDITOR", "VIEWER"];
 
 export default function DashboardPage() {
-  const [tenantId, setTenantId] = useState("11111111-1111-1111-1111-111111111111");
-  const [role, setRole] = useState("ADMIN");
+  const [tenantId, setTenantId] = useState("");
+  const [role, setRole] = useState("VIEWER");
   const [apiBase, setApiBase] = useState("");
   const [summary, setSummary] = useState<CostSummary | null>(null);
   const [investigations, setInvestigations] = useState<InvestigationSummary[] | null>(null);
@@ -40,34 +40,37 @@ export default function DashboardPage() {
       <span className="badge">DASHBOARD</span>
       <h1>Tenant dashboard</h1>
       <p>
-        Reads the API with the local development header auth. Point it at any tenant that
-        exists in Postgres; production replaces these headers with an OIDC bearer token.
+        Organization and role are derived from your signed in OIDC identity. API requests
+        are sent through the server side session proxy.
       </p>
 
-      <div className="panel">
-        <label>
-          API base
-          <input
-            value={apiBase}
-            onChange={(e) => setApiBase(e.target.value)}
-            placeholder="http://localhost:8000"
-          />
-        </label>
-        <label>
-          Tenant id
-          <input value={tenantId} onChange={(e) => setTenantId(e.target.value)} />
-        </label>
-        <label>
-          Role
-          <select value={role} onChange={(e) => setRole(e.target.value)}>
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      {process.env.NODE_ENV === "development" &&
+      process.env.NEXT_PUBLIC_AUTH_MODE !== "oidc" ? (
+        <div className="panel">
+          <label>
+            API base
+            <input
+              value={apiBase}
+              onChange={(e) => setApiBase(e.target.value)}
+              placeholder="http://localhost:8000"
+            />
+          </label>
+          <label>
+            Tenant id
+            <input value={tenantId} onChange={(e) => setTenantId(e.target.value)} />
+          </label>
+          <label>
+            Role
+            <select value={role} onChange={(e) => setRole(e.target.value)}>
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
 
       <div className="actions">
         <button

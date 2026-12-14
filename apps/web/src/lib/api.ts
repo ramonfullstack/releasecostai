@@ -17,14 +17,23 @@ export async function apiFetch<T>(
   init?: RequestInit,
 ): Promise<T> {
   const headers = new Headers(init?.headers);
-  headers.set("X-Tenant-Id", ctx.tenantId);
-  headers.set("X-Role", ctx.role);
-  headers.set("X-Actor-Id", ctx.actorId ?? "web-ui");
   if (init?.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(`${resolveBaseUrl(ctx.baseUrl)}${path}`, {
+  const isLocalHeaderMode =
+    process.env.NODE_ENV === "development" &&
+    process.env.NEXT_PUBLIC_AUTH_MODE !== "oidc";
+  const url = isLocalHeaderMode
+    ? `${resolveBaseUrl(ctx.baseUrl)}${path}`
+    : `/api/proxy${path}`;
+  if (isLocalHeaderMode) {
+    headers.set("X-Tenant-Id", ctx.tenantId);
+    headers.set("X-Role", ctx.role);
+    headers.set("X-Actor-Id", ctx.actorId ?? "web-ui");
+  }
+
+  const res = await fetch(url, {
     ...init,
     headers,
     cache: "no-store",
