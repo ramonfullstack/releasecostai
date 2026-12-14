@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 import {
   apiFetch,
@@ -8,10 +9,15 @@ import {
   type InvestigationSummary,
   type KnowledgeDocument,
 } from "../../lib/api";
+import { createClient } from "../../lib/supabase/client";
 
 const ROLES = ["ADMIN", "OWNER", "FINOPS", "ENGINEER", "AUDITOR", "VIEWER"];
 
 export default function DashboardPage() {
+  const supabaseAuthEnabled = process.env.NEXT_PUBLIC_AUTH_MODE === "supabase";
+  const [authStatus, setAuthStatus] = useState<"checking" | "signed-in" | "signed-out">(
+    supabaseAuthEnabled ? "checking" : "signed-in",
+  );
   const [tenantId, setTenantId] = useState("");
   const [role, setRole] = useState("VIEWER");
   const [apiBase, setApiBase] = useState("");
@@ -20,6 +26,24 @@ export default function DashboardPage() {
   const [documents, setDocuments] = useState<KnowledgeDocument[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!supabaseAuthEnabled) return;
+
+    const supabase = createClient();
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) setAuthStatus(data.session ? "signed-in" : "signed-out");
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthStatus(session ? "signed-in" : "signed-out");
+    });
+
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, [supabaseAuthEnabled]);
 
   const ctx = { tenantId, role, baseUrl: apiBase || undefined };
 
@@ -72,6 +96,14 @@ export default function DashboardPage() {
         </div>
       ) : null}
 
+      {authStatus === "checking" ? (
+        <p role="status">Checking your Supabase session...</p>
+      ) : authStatus === "signed-out" ? (
+        <div className="panel">
+          <p>Sign in to your workspace before loading costs, investigations, or knowledge.</p>
+          <Link className="auth-link" href="/login">Sign in to continue</Link>
+        </div>
+      ) : (
       <div className="actions">
         <button
           disabled={busy}
@@ -113,6 +145,7 @@ export default function DashboardPage() {
           Load knowledge
         </button>
       </div>
+      )}
 
       {error ? <p className="error">Error: {error}</p> : null}
 
