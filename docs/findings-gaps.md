@@ -43,7 +43,7 @@ real external data, real model calls, real deployment, and enterprise access con
   (outbox → worker → persisted run), budgets and loop guards.
 - Effort: L. Confidence: High.
 
-### G3. Web auth path (CORS fixed; OIDC session still missing)
+### G3. Web auth path (CORS and OIDC code implemented; verification pending)
 - FIXED 2026-12-11: `CORSMiddleware` is now configured from `CORS_ALLOW_ORIGINS`
   (`apps/api/app/main.py`, `app/core/config.py`), default `http://localhost:3000`, `*` refused
   in production, with preflight tests (`apps/api/tests/test_cors.py`).

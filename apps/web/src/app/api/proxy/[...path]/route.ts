@@ -8,7 +8,7 @@ async function proxy(request: NextRequest) {
     return NextResponse.json({ detail: "method not allowed" }, { status: 405 });
   }
 
-  const apiBase = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL;
+  const apiBase = process.env.API_BASE_URL;
   if (!apiBase) {
     return NextResponse.json({ detail: "API_BASE_URL is not configured" }, { status: 503 });
   }
