@@ -13,7 +13,7 @@
   "dependencies": {
     "@releasecostai/contracts": "workspace:*",
     "@releasecostai/domain": "workspace:*",
-    "next": "15.3.3",
+    "next": "15.5.29",
     "next-auth": "5.0.0-beta.32",
     "react": "19.1.0",
     "react-dom": "19.1.0"
@@ -24,7 +24,7 @@
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.5",
     "eslint": "^9.27.0",
-    "eslint-config-next": "15.3.3",
+    "eslint-config-next": "15.5.29",
     "typescript": "^5.8.3",
     "vitest": "^3.2.0"
   }

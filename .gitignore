@@ -46,3 +46,5 @@ apps/web/tsconfig.tsbuildinfo
 
 # graphify local extraction cache
 graphify-out/cache/
+.vercel
+.env*
