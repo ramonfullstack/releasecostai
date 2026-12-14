@@ -62,7 +62,10 @@ real external data, real model calls, real deployment, and enterprise access con
 - FACT: the web deployment is now verified on Vercel (`docs/DEPLOYMENT.md` §2.1): Root
   Directory `apps/web`, `READY`, and `/` plus `/dashboard` return HTTP 200. The web BFF
   remains disconnected: `/api/proxy/v1/status` returns 503 because production
-  `API_BASE_URL` is not configured; no production environment variables are present.
+  `API_BASE_URL` is not configured; no production environment variables are present. A
+  Free Supabase validation database is provisioned and migrations/RLS metadata are applied
+  (`docs/DEPLOYMENT.md` §4.1), but the API itself is not deployed and production auth remains
+  unconfigured.
 - FACT: the Vercel shim `api/index.py` is still not deploy-verified, and Terraform has
   queues/buckets/role but no ECS service/task definition or IAM policy attachments —
   `infra/terraform/aws-worker/main.tf:56` notes scoped read-only policies must be attached

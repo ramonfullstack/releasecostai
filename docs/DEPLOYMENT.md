@@ -82,6 +82,22 @@ to the root — not done here because the monorepo keeps web/api/worker separate
 - S3: CUR bucket + artifacts bucket (per env). Athena workgroup.
 - Secrets: Vercel env + AWS Secrets Manager.
 
+### 4.1 Supabase validation project
+- User-authorized Free project `releasecostai-prod`, reference `arawzlrxczkcqkeznszx`, in
+  South America (São Paulo, `sa-east-1`). The existing `project_ramon` project was left intact.
+- Supabase provisioned PostgreSQL 17.12 (the local/CI test service is PostgreSQL 16). The
+  existing migration runner applied all 11 SQL files successfully; `vector` and `pgcrypto`
+  are installed. Read-only catalog checks found 19 tables in `app`, 14 tables with forced RLS,
+  and 14 policies. `releasecostai_app` is not superuser, does not have `BYPASSRLS`, and cannot
+  create databases or roles.
+- A local API smoke test connected with `APP_DATABASE_URL` as `releasecostai_app`; `/health`
+  and `/v1/status` returned HTTP 200 and `database.ok=true`. No cross-tenant write test was run
+  against the hosted database. PostgreSQL 17 compatibility beyond migrations and this smoke
+  test is not yet fully verified.
+- Generated database credentials are stored only in the ignored local file
+  `.env.supabase.local` (permissions `0600`); it is not committed. Vercel still has no API
+  endpoint or production environment variables configured.
+
 ## 5. IaC
 - `infra/terraform/` (or equivalent) for AWS worker/data resources (S3, SQS, IAM roles read-only, ECS, Athena, secrets).
 - Vercel project config via `vercel.json` + env management.
