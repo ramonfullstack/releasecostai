@@ -32,6 +32,14 @@ setting. `apps/web/vercel.json` already pins the framework, install and build co
   names on the API (`AUTH_MODE=oidc`, `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`).
   No specific IdP is assumed; discovery, callback, claims, and token audience still require
   verification against the chosen IdP before production use.
+- Deployment evidence (2026-12-14): Vercel project `releasecostai` is configured with Root
+  Directory `apps/web` and Output Directory `.next`. Production deployment
+  `dpl_gt5USisVCvZDgqc94kACHUGc9aeW` reached `READY` at
+  `https://releasecostai.vercel.app`; `/` and `/dashboard` both returned HTTP 200. Vercel's
+  build log completed without `NEXT_NO_VERSION`. This verifies the web build and routes only:
+  no production environment variables were configured, and `/api/proxy/v1/status` returned
+  HTTP 503 because `API_BASE_URL` is missing. OIDC login, API, database, and real dashboard
+  data are not yet production-verified.
 
 If you prefer a single project at the repo root, the alternative is moving the Next.js app
 to the root — not done here because the monorepo keeps web/api/worker separate.
