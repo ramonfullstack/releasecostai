@@ -1,8 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "corepack enable && pnpm install",
-  "buildCommand": "echo 'api-only project: the web app deploys from apps/web'",
   "functions": {
     "api/index.py": {
       "maxDuration": 30

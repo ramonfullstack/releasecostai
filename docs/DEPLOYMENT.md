@@ -41,8 +41,8 @@ The web and API use separate Vercel projects because they have different runtime
 
 ### 2.2 FastAPI project on Vercel
 - Create a separate Vercel project linked to `ramonfullstack/releasecostai`, with repository
-  root `.` and Framework preset **Other**. The root `vercel.json` mounts `api/index.py` as a
-  Python Function (30-second limit) and routes requests to FastAPI. FastAPI runs on Vercel's
+  root `.` and no custom build or output directory. The root `vercel.json` mounts
+  `api/index.py` as a Python Function (30-second limit) and routes requests to FastAPI.
   Python runtime; a persistent container is not needed for this request-driven API.
 - Set function region `gru1` near the Supabase database in São Paulo.
 - Production env: `APP_ENV=production`, `REPOSITORY_MODE=postgres`, `AUTH_MODE=supabase`,
@@ -56,7 +56,6 @@ The web and API use separate Vercel projects because they have different runtime
   Supabase authentication, and the server-side web proxy calls the API URL.
 - Status: **being deployed** as a Vercel Python Function. Long-running and DB-heavy
   asynchronous work remains in the worker tier; local Docker stays available for it.
-  instance and is lost between invocations — do not use it for real tenants.
 
 ### 2.3 Platform notes
 - Vercel AI SDK + AI Gateway for app-facing AI.
