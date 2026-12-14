@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthControls } from "../components/auth-controls";
-import { AuthSessionProvider } from "../components/session-provider";
 
 import "./globals.css";
 
@@ -11,14 +10,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const oidcEnabled = process.env.NEXT_PUBLIC_AUTH_MODE === "oidc";
+  const authEnabled = process.env.NEXT_PUBLIC_AUTH_MODE === "supabase";
   const content = (
     <>
       <nav className="site">
         <Link href="/">Home</Link>
         <Link href="/dashboard">Dashboard</Link>
         <Link href="/investigations">Investigations</Link>
-        {oidcEnabled ? <AuthControls /> : null}
+        {authEnabled ? <AuthControls /> : null}
       </nav>
       {children}
     </>
@@ -27,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        {oidcEnabled ? <AuthSessionProvider>{content}</AuthSessionProvider> : content}
+        {content}
       </body>
     </html>
   );

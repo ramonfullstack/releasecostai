@@ -1,4 +1,5 @@
-import { getToken } from "next-auth/jwt";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 const allowedMethods = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
@@ -18,18 +19,28 @@ async function proxy(request: NextRequest) {
     return NextResponse.json({ detail: "invalid request origin" }, { status: 403 });
   }
 
-  const token = await getToken({
-    req: request,
-    secret: process.env.AUTH_SECRET,
+  const cookieStore = await cookies();
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !publishableKey) {
+    return NextResponse.json({ detail: "Supabase Auth is not configured" }, { status: 503 });
+  }
+
+  const supabase = createServerClient(supabaseUrl, publishableKey, {
+    cookies: {
+      getAll: () => cookieStore.getAll(),
+      setAll: (values) => {
+        values.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+      },
+    },
   });
-  const accessToken = token?.apiAccessToken;
-  const expiresAt = token?.apiAccessTokenExpiresAt;
-  if (
-    typeof accessToken !== "string" ||
-    (typeof expiresAt === "number" && expiresAt <= Math.floor(Date.now() / 1000))
-  ) {
+  const { data: claimsData } = await supabase.auth.getClaims();
+  if (!claimsData?.claims) {
     return NextResponse.json({ detail: "authentication required" }, { status: 401 });
   }
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+  if (!accessToken) return NextResponse.json({ detail: "authentication required" }, { status: 401 });
 
   const path = request.nextUrl.pathname.replace(/^\/api\/proxy/, "");
   if (!path.startsWith("/v1/")) {

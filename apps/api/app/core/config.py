@@ -1,8 +1,15 @@
+import os
+
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_env: str = "development"
+    app_env: str = Field(
+        default_factory=lambda: "production"
+        if os.environ.get("VERCEL_ENV") in {"production", "preview"}
+        else "development"
+    )
     # Admin/migration connection (superuser in local dev). Never used by request handlers.
     database_url: str = "postgresql://releasecostai:releasecostai@localhost:5433/releasecostai"
     # Runtime connection. Must be a non-superuser role so Postgres RLS applies.

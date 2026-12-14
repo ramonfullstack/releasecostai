@@ -77,7 +77,7 @@ def _actor_from_claims(claims: dict[str, Any]) -> ActorContext:
     )
 
 
-def _verify_bearer_token(request: Request) -> ActorContext:
+def _verify_bearer_claims(request: Request) -> dict[str, Any]:
     authorization = request.headers.get("Authorization", "")
     scheme, _, token = authorization.partition(" ")
     if scheme.lower() != "bearer" or not token:
@@ -103,7 +103,7 @@ def _verify_bearer_token(request: Request) -> ActorContext:
     except jwt.PyJWTError as exc:  # invalid/expired/unsigned tokens are all 401
         raise HTTPException(status_code=401, detail="invalid token") from exc
 
-    return _actor_from_claims(claims)
+    return claims
 
 
 def get_actor(
@@ -113,7 +113,11 @@ def get_actor(
     x_role: Annotated[str | None, Header(alias="X-Role")] = "ADMIN",
 ) -> ActorContext:
     if settings.auth_mode == "oidc":
-        return _verify_bearer_token(request)
+        return _actor_from_claims(_verify_bearer_claims(request))
+    if settings.auth_mode == "supabase":
+        from app.modules.identity.supabase_membership import resolve_supabase_actor
+
+        return resolve_supabase_actor(_verify_bearer_claims(request))
 
     # Dev/auth-header mode. Production must run with auth_mode=oidc.
     if not x_tenant_id:

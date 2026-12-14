@@ -20,18 +20,12 @@ setting. `apps/web/vercel.json` already pins the framework, install and build co
 - Framework preset: Next.js
 - Install: `cd ../.. && corepack enable && pnpm install` (pnpm workspace root)
 - Build: `pnpm --filter @releasecostai/web build` (outputs `apps/web/.next`)
-- Required production env vars: `NEXT_PUBLIC_AUTH_MODE=oidc`, `AUTH_SECRET` (random secret),
-  `AUTH_OIDC_ISSUER`, `AUTH_OIDC_ID`, `AUTH_OIDC_SECRET`, `AUTH_OIDC_SCOPE` (including the
-  API scope required by the selected IdP), and `API_BASE_URL=https://<api-host>`. Set
-  `AUTH_OIDC_AUDIENCE` when the IdP requires an explicit audience parameter.
-  Keep the API URL server-side; browser API calls go through the web BFF.
-- Configure the OIDC client callback URL as `https://<web-domain>/api/auth/callback/oidc`.
-  The provider must support Authorization Code + PKCE and issue an API access token whose
-  `aud` is `releasecostai-api` and whose `tenant_id` and `roles` claims match the API's
-  `OIDC_TENANT_CLAIM` and `OIDC_ROLES_CLAIM`. Configure the same issuer, audience, and claim
-  names on the API (`AUTH_MODE=oidc`, `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`).
-  No specific IdP is assumed; discovery, callback, claims, and token audience still require
-  verification against the chosen IdP before production use.
+- Required production env vars: `NEXT_PUBLIC_AUTH_MODE=supabase`,
+  `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and
+  `API_BASE_URL=https://<api-host>`. The publishable key is safe for browser use; keep the
+  database URL only in the API project. Browser API calls go through the web BFF.
+- Add `https://<web-domain>/auth/callback` to Supabase Auth's allowed redirect URLs. The app
+  uses Supabase Auth email/password sign-in and confirmation links.
 - Deployment evidence (2026-12-14): Vercel project `releasecostai` is configured with Root
   Directory `apps/web` and Output Directory `.next`. Production deployment
   `dpl_3fgfTyYqtZhD5bK87Xg5uZxzhZfx` reached `READY` and is aliased to
@@ -39,27 +33,29 @@ setting. `apps/web/vercel.json` already pins the framework, install and build co
   `pnpm --filter @releasecostai/web build`; `/` and `/dashboard` both returned HTTP 200.
   The earlier Git deployment at commit `cbd1353` failed because it ran the root API-only
   `vercel.json`; after setting Root Directory to `apps/web`, subsequent builds reached READY.
-  This verifies the web build and routes only: no production environment variables were
-  configured, and `/api/proxy/v1/status` returned HTTP 503 because `API_BASE_URL` is missing.
-  OIDC login, API, database, and real dashboard data are not yet production-verified.
+  This verifies the web build and routes only. At that time no production environment
+  variables were configured and `/api/proxy/v1/status` returned HTTP 503 because
+  `API_BASE_URL` was missing. Supabase Auth and the separate API are being wired now.
 
-If you prefer a single project at the repo root, the alternative is moving the Next.js app
-to the root — not done here because the monorepo keeps web/api/worker separate.
+The web and API use separate Vercel projects because they have different runtimes and roots.
 
-### 2.2 Optional second project: FastAPI on Vercel
-- Root Directory `.`, Framework preset **Other**. The root `vercel.json` disables Next
-  detection (`"framework": null`), mounts `api/index.py` (max 30s) and rewrites all paths to
-  it; `requirements.txt` pins the Python runtime deps.
-- Env: `APP_ENV`, `DATABASE_URL`, `APP_DATABASE_URL`, `REPOSITORY_MODE=postgres`,
-  `AUTH_MODE=oidc`, `OIDC_*`, and `CORS_ALLOW_ORIGINS=https://<web-domain>` (the web app runs
-  on a different origin, so the browser needs CORS; `*` is refused when `APP_ENV=production`).
-- Web production auth uses the OIDC Authorization Code + PKCE flow and a server-side BFF
-  proxy. The BFF forwards only the access token as `Authorization: Bearer`; it does not trust
-  browser-supplied tenant or role headers. Set `AUTH_SECRET` and the `AUTH_OIDC_*` variables
-  in the Vercel project. Never set `NEXT_PUBLIC_AUTH_MODE=oidc` without configuring these.
-- Status: **not deploy-verified** (no credentials). The container image in
-  `apps/api/Dockerfile` is the tested path; DB-heavy and long-running work belongs in the
-  worker tier. For a quick demo you can run `REPOSITORY_MODE=memory`, but state is per
+### 2.2 FastAPI project on Vercel
+- Create a separate Vercel project linked to `ramonfullstack/releasecostai`, with repository
+  root `.` and Framework preset **Other**. The root `vercel.json` mounts `api/index.py` as a
+  Python Function (30-second limit) and routes requests to FastAPI. FastAPI runs on Vercel's
+  Python runtime; a persistent container is not needed for this request-driven API.
+- Set function region `gru1` near the Supabase database in São Paulo.
+- Production env: `APP_ENV=production`, `REPOSITORY_MODE=postgres`, `AUTH_MODE=supabase`,
+  `APP_DATABASE_URL` using the non-superuser `releasecostai_app` role, `OIDC_JWKS_URL`,
+  `OIDC_ISSUER`, `OIDC_AUDIENCE=authenticated`, and `CORS_ALLOW_ORIGINS=https://<web-domain>`.
+- The API verifies Supabase JWT signatures, resolves tenant and role from `app.memberships`,
+  and creates a private workspace for a new authenticated account. The web BFF forwards the
+  access token as `Authorization: Bearer`; the API ignores browser-supplied tenant and role
+  headers. Never expose `APP_DATABASE_URL` to the browser.
+- Vercel Authentication must not protect the API's production URL: API endpoints enforce
+  Supabase authentication, and the server-side web proxy calls the API URL.
+- Status: **being deployed** as a Vercel Python Function. Long-running and DB-heavy
+  asynchronous work remains in the worker tier; local Docker stays available for it.
   instance and is lost between invocations — do not use it for real tenants.
 
 ### 2.3 Platform notes
@@ -71,7 +67,7 @@ to the root — not done here because the monorepo keeps web/api/worker separate
 - Container image from `apps/worker` (Python). Runs: outbox relay, queue consumers, ingestion jobs, agent execution, MCP tool servers (internal).
 - Built and verified locally: `docker build -f apps/worker/Dockerfile -t releasecostai-worker:local .` then `python -m worker.relay --once` (image runs the durable relay by default).
 - Durable investigation workflow: `python -m worker.workflows.durable --tenant-id <uuid> --investigation-id <uuid> --context '<json>'`. State lives in `app.workflow_runs`/`app.workflow_steps`; re-runs resume completed steps and a completed run returns its stored result.
-- API image: `docker build -f apps/api/Dockerfile -t releasecostai-api:local .`; verified serving `/health` and `/v1/status` with `database.ok=true` against Postgres. This container is the tested deployment path today.
+- API image: `docker build -f apps/api/Dockerfile -t releasecostai-api:local .`; the same FastAPI app runs on Vercel Python Functions for request-driven HTTP routes.
 - Default: AWS ECS Fargate services (consumers) + scheduled tasks (ingestion) near S3/Athena; SQS + DLQ.
 - Alternatives: Cloud Run / Kubernetes / plain Docker. Same image, config-driven adapters.
 - **Not on Vercel:** Kafka brokers, Ollama, heavy Polars jobs, always-on consumers.
@@ -86,7 +82,7 @@ to the root — not done here because the monorepo keeps web/api/worker separate
 - User-authorized Free project `releasecostai-prod`, reference `arawzlrxczkcqkeznszx`, in
   South America (São Paulo, `sa-east-1`). The existing `project_ramon` project was left intact.
 - Supabase provisioned PostgreSQL 17.12 (the local/CI test service is PostgreSQL 16). The
-  existing migration runner applied all 11 SQL files successfully; `vector` and `pgcrypto`
+  existing migration runner applied all 12 SQL files successfully; `vector` and `pgcrypto`
   are installed. Read-only catalog checks found 19 tables in `app`, 14 tables with forced RLS,
   and 14 policies. `releasecostai_app` is not superuser, does not have `BYPASSRLS`, and cannot
   create databases or roles.
@@ -94,10 +90,8 @@ to the root — not done here because the monorepo keeps web/api/worker separate
   and `/v1/status` returned HTTP 200 and `database.ok=true`. No cross-tenant write test was run
   against the hosted database. PostgreSQL 17 compatibility beyond migrations and this smoke
   test is not yet fully verified.
-- Generated database credentials are stored only in the ignored local file
-  `.env.supabase.local` (permissions `0600`); it is not committed. Vercel still has no API
-  endpoint or production environment variables configured.
-
+- The `releasecostai_app` database password is rotated and will be stored as a
+  sensitive production environment variable in the API project; it is never committed.
 ## 5. IaC
 - `infra/terraform/` (or equivalent) for AWS worker/data resources (S3, SQS, IAM roles read-only, ECS, Athena, secrets).
 - Vercel project config via `vercel.json` + env management.

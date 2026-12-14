@@ -25,12 +25,20 @@ from app.modules.recommendations.routes import router as recommendations_router
 from app.modules.reports.routes import router as reports_router
 from app.modules.status import router as status_router
 
-if settings.auth_mode not in {"header", "oidc"}:
+if settings.auth_mode not in {"header", "oidc", "supabase"}:
     raise RuntimeError(f"unsupported AUTH_MODE: {settings.auth_mode}")
 if settings.auth_mode == "header" and settings.app_env == "production":
     raise RuntimeError("AUTH_MODE=header is not allowed when APP_ENV=production")
-if settings.auth_mode == "oidc" and not settings.oidc_jwks_url:
-    raise RuntimeError("OIDC_JWKS_URL is required when AUTH_MODE=oidc")
+if settings.auth_mode in {"oidc", "supabase"} and not settings.oidc_jwks_url:
+    raise RuntimeError("OIDC_JWKS_URL is required for JWT authentication")
+if settings.auth_mode == "supabase" and not settings.oidc_issuer:
+    raise RuntimeError("OIDC_ISSUER is required when AUTH_MODE=supabase")
+if settings.auth_mode == "supabase" and settings.repository_mode != "postgres":
+    raise RuntimeError("REPOSITORY_MODE=postgres is required when AUTH_MODE=supabase")
+if settings.app_env == "production" and settings.repository_mode != "postgres":
+    raise RuntimeError("REPOSITORY_MODE=postgres is required in production")
+if settings.app_env == "production" and "localhost" in settings.app_database_url:
+    raise RuntimeError("APP_DATABASE_URL must point to the hosted Postgres database in production")
 
 cors_origins = settings.cors_origins()
 if settings.app_env == "production" and "*" in cors_origins:

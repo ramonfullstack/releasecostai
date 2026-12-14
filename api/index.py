@@ -1,8 +1,8 @@
 """Vercel serverless entrypoint for the FastAPI app.
 
 The app package lives in `apps/api`; Vercel runs from the repo root, so add it
-to sys.path before importing. Not verified on Vercel yet (no deploy credentials);
-the container image in apps/api/Dockerfile is the tested deployment path.
+to sys.path before importing. Vercel serves this FastAPI ASGI app through its
+Python Functions runtime; the Docker image remains available for worker hosts.
 """
 
 from __future__ import annotations

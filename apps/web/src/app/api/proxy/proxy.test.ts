@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-import { getToken } from "next-auth/jwt";
-import { GET } from "./[...path]/route";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { GET, POST } from "./[...path]/route";
 
-vi.mock("next-auth/jwt", () => ({ getToken: vi.fn() }));
+vi.mock("@supabase/ssr", () => ({ createServerClient: vi.fn() }));
+vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -12,11 +14,25 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+function mockAuth(accessToken?: string) {
+  vi.mocked(cookies).mockResolvedValue({
+    getAll: () => [],
+    set: vi.fn(),
+  } as never);
+  vi.mocked(createServerClient).mockReturnValue({
+    auth: {
+      getClaims: vi.fn().mockResolvedValue({ data: { claims: accessToken ? { sub: "user" } : null } }),
+      getSession: vi.fn().mockResolvedValue({ data: { session: accessToken ? { access_token: accessToken } : null } }),
+    },
+  } as never);
+}
+
 describe("web API proxy", () => {
-  it("requires a signed-in session", async () => {
+  it("requires a verified Supabase session", async () => {
     vi.stubEnv("API_BASE_URL", "https://api.example.test");
-    vi.stubEnv("AUTH_SECRET", "test-secret");
-    vi.mocked(getToken).mockResolvedValue(null);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "publishable-key");
+    mockAuth();
 
     const response = await GET(
       new NextRequest("https://web.example.test/api/proxy/v1/status"),
@@ -28,11 +44,9 @@ describe("web API proxy", () => {
 
   it("forwards only the server-held bearer token to versioned API routes", async () => {
     vi.stubEnv("API_BASE_URL", "https://api.example.test/");
-    vi.stubEnv("AUTH_SECRET", "test-secret");
-    vi.mocked(getToken).mockResolvedValue({
-      apiAccessToken: "access-token",
-      apiAccessTokenExpiresAt: Math.floor(Date.now() / 1000) + 300,
-    } as never);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "publishable-key");
+    mockAuth("access-token");
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ ok: true }), {
         status: 200,
@@ -61,9 +75,9 @@ describe("web API proxy", () => {
       body: "{}",
     });
 
-    const response = await (await import("./[...path]/route")).POST(request);
+    const response = await POST(request);
 
     expect(response.status).toBe(403);
-    expect(getToken).not.toHaveBeenCalled();
+    expect(createServerClient).not.toHaveBeenCalled();
   });
 });

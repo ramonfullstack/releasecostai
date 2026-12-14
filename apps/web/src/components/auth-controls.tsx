@@ -1,25 +1,44 @@
 "use client";
 
-import { signIn, signOut, useSession } from "next-auth/react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { createClient } from "../lib/supabase/client";
 
 export function AuthControls() {
-  const { data: session, status } = useSession();
+  const [user, setUser] = useState<User | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const supabase = createClient();
 
-  if (status === "loading") return <span aria-live="polite">Checking session…</span>;
-  if (session?.user) {
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) {
+        setUser(data.session?.user ?? null);
+        setLoaded(true);
+      }
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setLoaded(true);
+    });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, [supabase]);
+
+  if (!loaded) return <span aria-live="polite">Checking session...</span>;
+  if (user) {
     return (
       <span className="auth-controls">
-        <span>{session.user.email ?? session.user.name ?? "Signed in"}</span>
-        <button type="button" onClick={() => signOut({ callbackUrl: "/" })}>
+        <span>{user.email ?? "Signed in"}</span>
+        <button type="button" onClick={() => void supabase.auth.signOut()}>
           Sign out
         </button>
       </span>
     );
   }
 
-  return (
-    <button type="button" onClick={() => signIn("oidc", { callbackUrl: "/dashboard" })}>
-      Sign in
-    </button>
-  );
+  return <Link className="auth-link" href="/login">Sign in</Link>;
 }

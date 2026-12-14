@@ -23,7 +23,8 @@ export async function apiFetch<T>(
 
   const isLocalHeaderMode =
     process.env.NODE_ENV === "development" &&
-    process.env.NEXT_PUBLIC_AUTH_MODE !== "oidc";
+    process.env.NEXT_PUBLIC_AUTH_MODE !== "oidc" &&
+    process.env.NEXT_PUBLIC_AUTH_MODE !== "supabase";
   const url = isLocalHeaderMode
     ? `${resolveBaseUrl(ctx.baseUrl)}${path}`
     : `/api/proxy${path}`;

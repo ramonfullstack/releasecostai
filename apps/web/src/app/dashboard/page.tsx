@@ -40,7 +40,7 @@ export default function DashboardPage() {
       <span className="badge">DASHBOARD</span>
       <h1>Tenant dashboard</h1>
       <p>
-        Organization and role are derived from your signed in OIDC identity. API requests
+        Organization and role are derived from your signed in Supabase identity. API requests
         are sent through the server side session proxy.
       </p>
 
