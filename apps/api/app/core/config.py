@@ -16,8 +16,14 @@ class Settings(BaseSettings):
     oidc_tenant_claim: str = "tenant_id"
     oidc_roles_claim: str = "roles"
     default_tenant_id: str = "00000000-0000-0000-0000-000000000001"
+    # Comma-separated browser origins allowed to call the API. Defaults to the
+    # local Next.js dev server; set it to the deployed web origin in production.
+    cors_allow_origins: str = "http://localhost:3000"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    def cors_origins(self) -> list[str]:
+        return [o.strip() for o in self.cors_allow_origins.split(",") if o.strip()]
 
 
 settings = Settings()

@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 
 from app.core.config import settings
@@ -31,11 +32,28 @@ if settings.auth_mode == "header" and settings.app_env == "production":
 if settings.auth_mode == "oidc" and not settings.oidc_jwks_url:
     raise RuntimeError("OIDC_JWKS_URL is required when AUTH_MODE=oidc")
 
+cors_origins = settings.cors_origins()
+if settings.app_env == "production" and "*" in cors_origins:
+    raise RuntimeError("CORS_ALLOW_ORIGINS must list explicit origins in production")
+
 
 app = FastAPI(
     title="ReleaseCost AI API",
     version="0.1.0",
     description="Evidence-based cloud cost and operational investigations.",
+)
+
+# The web dashboard runs on a different origin (Vercel / localhost:3000), so the
+# browser needs CORS preflight. Credentials are not used: auth travels in the
+# Authorization header (prod) or dev headers.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["X-Correlation-Id"],
+    allow_credentials=False,
+    max_age=600,
 )
 
 

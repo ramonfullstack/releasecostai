@@ -84,6 +84,7 @@
 - `2026-12-11` Billing usage metering persisted with RLS (API 61 passed).
 - `2026-12-11` GraphRAG nodes/edges persisted with recursive traversal; Prometheus /metrics (API 64 passed).
 - `2026-12-11` Durable investigation workflow with persisted run/step state and resume (worker 18 passed).
+- `2026-12-11` CORS for the browser dashboard + Vercel monorepo Root Directory fix (API 68 passed).
 
 ## Evidence (latest local run)
 - API: `pytest` 8 passed (1 warning: Starlette TestClient deprecation) — 2026-12-10.

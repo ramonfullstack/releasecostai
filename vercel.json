@@ -1,12 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
+  "framework": null,
   "installCommand": "corepack enable && pnpm install",
-  "buildCommand": "pnpm --filter @releasecostai/web build",
-  "outputDirectory": "apps/web/.next",
+  "buildCommand": "echo 'api-only project: the web app deploys from apps/web'",
   "functions": {
     "api/index.py": {
       "maxDuration": 30
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
 }

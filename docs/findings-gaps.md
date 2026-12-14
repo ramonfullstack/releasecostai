@@ -43,13 +43,18 @@ real external data, real model calls, real deployment, and enterprise access con
   (outbox → worker → persisted run), budgets and loop guards.
 - Effort: L. Confidence: High.
 
-### G3. The web dashboard cannot call the API from a browser (no CORS)
-- FACT: no `CORSMiddleware` anywhere in `apps/api/app` (grep empty); the dashboard is a client
-  component fetching `http://localhost:8000` from `http://localhost:3000`
-  (`apps/web/src/app/dashboard/page.tsx`, `apps/web/src/lib/api.ts`).
-- INFERENCE (High): browsers will block those requests; the dashboard only works via a proxy.
-- Also missing: any web OIDC session (the UI sends `X-Role` headers — impossible in prod).
-- Effort: S–M. Confidence: High on CORS, High on auth UX gap.
+### G3. Web auth path (CORS fixed; OIDC session still missing)
+- FIXED 2026-12-11: `CORSMiddleware` is now configured from `CORS_ALLOW_ORIGINS`
+  (`apps/api/app/main.py`, `app/core/config.py`), default `http://localhost:3000`, `*` refused
+  in production, with preflight tests (`apps/api/tests/test_cors.py`).
+- FACT (remaining): the dashboard is a client component that sends `X-Role` headers
+  (`apps/web/src/lib/api.ts`); there is no web login/session for OIDC, so production still has
+  no browser auth path. Required: OIDC PKCE login in the web app, bearer token forwarding,
+  and/or a BFF route that holds the session server-side.
+- Also fixed: the Vercel `NEXT_NO_VERSION` failure came from the monorepo layout — Vercel reads
+  `package.json` at the project Root Directory, which must be `apps/web` (see
+  `docs/DEPLOYMENT.md` §2.1 and `apps/web/vercel.json`).
+- Effort: M (web auth), S (CORS, done). Confidence: High.
 
 ### G4. Deployment is unverified; infra is a skeleton
 - FACT: Vercel shim `api/index.py` is explicitly "Not verified on Vercel yet"
