@@ -22,7 +22,11 @@ def resolve_supabase_actor(claims: dict[str, Any]) -> ActorContext:
         raise HTTPException(status_code=401, detail="token missing email claim")
 
     try:
-        with psycopg.connect(settings.app_database_url, connect_timeout=3) as conn:
+        with psycopg.connect(
+            settings.app_database_url,
+            connect_timeout=3,
+            prepare_threshold=None,
+        ) as conn:
             with conn.cursor() as cur:
                 cur.execute("SELECT set_config('app.actor_id', %s, true)", (actor_id,))
                 cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (actor_id,))
