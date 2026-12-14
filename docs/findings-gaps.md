@@ -58,7 +58,7 @@ real external data, real model calls, real deployment, and enterprise access con
   `docs/DEPLOYMENT.md` §2.1 and `apps/web/vercel.json`).
 - Effort: M (web auth), S (CORS, done). Confidence: High.
 
-### G4. Deployment is unverified; infra is a skeleton
+### G4. Web verified; API/worker deployment remains unverified
 - FACT: the web deployment is now verified on Vercel (`docs/DEPLOYMENT.md` §2.1): Root
   Directory `apps/web`, `READY`, and `/` plus `/dashboard` return HTTP 200. The web BFF
   remains disconnected: `/api/proxy/v1/status` returns 503 because production
@@ -67,8 +67,9 @@ real external data, real model calls, real deployment, and enterprise access con
   queues/buckets/role but no ECS service/task definition or IAM policy attachments —
   `infra/terraform/aws-worker/main.tf:56` notes scoped read-only policies must be attached
   per environment.
-- Missing: Vercel project + envs, worker runtime (ECS/Fly/Cloud Run) with the image, secrets
-  injection, DB/Redis managed instances, migration-on-deploy, staging smoke, rollback runbook.
+- Missing: production env/secrets for the web and API, deployed API and worker runtime
+  (ECS/Fly/Cloud Run), DB/Redis managed instances, migration-on-deploy, staging smoke, and
+  rollback runbook.
 - Effort: L. Confidence: High.
 
 ### G5. Integrations store no credentials at all
